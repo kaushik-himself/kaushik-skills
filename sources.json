@@ -1,0 +1,556 @@
+{
+  "schema_version": 1,
+  "imported_on": "2026-12-01",
+  "skills": {
+    "adhd": {
+      "category": "engineering",
+      "summary": "Explore open-ended problems through parallel ideation.",
+      "requires_skills": [],
+      "requirements": [
+        "Parallel agent support"
+      ],
+      "imported_from": ".codex/skills/adhd",
+      "source_repository": null,
+      "upstream": {
+        "url": "https://github.com/UditAkhourii/adhd",
+        "revision": null,
+        "note": "Source URL appears in the installed skill. The imported upstream revision is unknown."
+      },
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "06debe68a370206acd93e0b2ee54d6395bc367fdfbc079f2348e3ce2966dac0a"
+        }
+      ]
+    },
+    "crm-api-inventory": {
+      "category": "crm",
+      "summary": "Discover CRM APIs, objects, and fields.",
+      "requires_skills": [
+        "reverse-engineer-anything"
+      ],
+      "requirements": [
+        "Butler checkout",
+        "Anchor Browser access",
+        "Compatible REA tools"
+      ],
+      "imported_from": ".codex/skills/crm-api-inventory",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "659fd296eeb28381d37c5ffa363ffe9526873d87fc7bf0ce46dc52fb6e34ed1b"
+        },
+        {
+          "path": "references/prerequisites.md",
+          "sha256": "894ab3d50de923c5b72f27eed9d1df08d5aceda3fe42d309ec1cd4667f52fe78"
+        },
+        {
+          "path": "references/review-report.md",
+          "sha256": "ac41a301fc22906d8e01c2fbd4bf1865220a09d7ff2c885149e8f149a4aefd7d"
+        }
+      ]
+    },
+    "delete-all-matters": {
+      "category": "operations",
+      "summary": "Delete matters through the Eve public API.",
+      "requires_skills": [],
+      "requirements": [
+        "Eve API access",
+        "Explicit deletion authorization"
+      ],
+      "imported_from": ".codex/skills/delete-all-matters",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "7f5935db066801c254b852f6826ea2df207182e199ea32ed0d44eaebad6e8f83"
+        },
+        {
+          "path": "delete_matters.py",
+          "sha256": "b78fc70b896965d9a9108f2631122882108fd46a5306b1aeb8b1dfd51e50f414"
+        }
+      ]
+    },
+    "dynamic-visual-reply": {
+      "category": "presentation",
+      "summary": "Render interactive tables, forms, cards, and reviews.",
+      "requires_skills": [],
+      "requirements": [
+        "Node.js 22.20 or later",
+        "Supported display surface"
+      ],
+      "imported_from": ".codex/skills/dynamic-visual-reply",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": ".gitattributes",
+          "sha256": "8bd252d1a58467ffe4122972308645f15f5bc0de5d421bfef4337f6fc9c065b0"
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "6feaded4e28ea86e001a6751b4e3d960e8b7c31b9616ff9936b79297086e809b"
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "f033edecc688d1517919bdf518ef298715610134e143859e3a942d178939803b"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "30293be5600e54cb82a06cc5d679d38f9e2762a8e8fc6e3ff184e818c2992ce9"
+        },
+        {
+          "path": "assets/examples/cards.json",
+          "sha256": "3e95b3ac18976447aa8e726c1566bf96ff3c80c64e42f5725ec82e5ef85b52b6"
+        },
+        {
+          "path": "assets/examples/flow.json",
+          "sha256": "8c863198256c6ac44d3f45687462a9ed46aa150a883c311452998a6f32f6bb6e"
+        },
+        {
+          "path": "assets/examples/form.json",
+          "sha256": "582cdb1ad3f1e6030ac0ccbd1d92755ebdb58b4af8a4de8d34dcc4549f00ab90"
+        },
+        {
+          "path": "assets/examples/kanban.json",
+          "sha256": "53239e2de5b7df79c1aa6c3d42b435f10a347446f873da6a5bae221cdf0984ea"
+        },
+        {
+          "path": "assets/examples/read-only-cards.json",
+          "sha256": "abbf05999dcdbb774e66484893fa8921973277ee511373cf00232e008007f1fc"
+        },
+        {
+          "path": "assets/examples/stacked-review.json",
+          "sha256": "82732929f2f356833322932fa825bb3350ed59ed7d89b4595020df02608efe68"
+        },
+        {
+          "path": "assets/examples/table.json",
+          "sha256": "142887067fa14293a5005080681070beafb8f4d116c4d21027f6ab79b0c18b78"
+        },
+        {
+          "path": "assets/renderer/.gitignore",
+          "sha256": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97"
+        },
+        {
+          "path": "assets/renderer/build.mjs",
+          "sha256": "919c7246d5302543ae54bb86e659c23085f0e843d521c1751110d9a4ff75b7ce"
+        },
+        {
+          "path": "assets/renderer/dist/THIRD_PARTY_NOTICES.txt",
+          "sha256": "68c4e88e70565ba11907651c91f5f4bb6ab794ce6bb286232f6feb5a2f3a0f6f"
+        },
+        {
+          "path": "assets/renderer/dist/manifest.json",
+          "sha256": "62a66a91003476fe4137f16efe1af22394555b7a8812645413e1ab6714d6de9c"
+        },
+        {
+          "path": "assets/renderer/dist/renderer.js",
+          "sha256": "c9a694c53c3617e61da9499d961bb5c33fd5f8517ebd712ab91a5646f3dc7f9c"
+        },
+        {
+          "path": "assets/renderer/package-lock.json",
+          "sha256": "5dbd32e338de0e62548fb5791fb25de41671c42c6a713b809dc0785cb85429b9"
+        },
+        {
+          "path": "assets/renderer/package.json",
+          "sha256": "a67580d8e39c1a4679a1e05e54936fdd464899da00a0687879c06d132d1388f6"
+        },
+        {
+          "path": "assets/renderer/src/card-layout.mjs",
+          "sha256": "3a69f6a2390ea7abe744c6eba3c889714480f4b7ffacdea894bb2dee87c4c529"
+        },
+        {
+          "path": "assets/renderer/src/design-system.mjs",
+          "sha256": "a4c3744770c0cfdf832c8629f4f3de00fbbc5b182c4259618ebf649e00c82d0e"
+        },
+        {
+          "path": "assets/renderer/src/index.jsx",
+          "sha256": "3044af5dc7840472b7cb8a3479d444f454e592f3b8840e94d3ec56203d508dc5"
+        },
+        {
+          "path": "assets/renderer/src/renderer.css",
+          "sha256": "d429b78b48922ecbe68803e962afed29f87f4c48796c9ae7b18fc1a9f2dbf7a9"
+        },
+        {
+          "path": "assets/report-kit/components.css",
+          "sha256": "0dd3bbbe068f7f4797df47ad2531792f596c8dd128a05f98c688029f07f53eb8"
+        },
+        {
+          "path": "assets/report-kit/example.html",
+          "sha256": "457933f94376867df12905a0180455015230f2f97de899cd86bba084f8796700"
+        },
+        {
+          "path": "assets/report-kit/theme.json",
+          "sha256": "8f01744f0cc954b92195894570799b4e943b3999ab9164313813cddb24505bb0"
+        },
+        {
+          "path": "config/defaults.json",
+          "sha256": "93b50754d9a98426788ba27ccacb53e478a32502a77c46c1d6bba9198a55cf06"
+        },
+        {
+          "path": "config/schema/config.schema.json",
+          "sha256": "f54eeb9aba3a0087d7f124c7c1c8c21e9ff085a769949ecae2e6559650964e3f"
+        },
+        {
+          "path": "config/schema/feedback.schema.json",
+          "sha256": "2e85817085e89366145a0578f7c745ba0fea58dd5e00bccca4654e78f51e05d3"
+        },
+        {
+          "path": "config/schema/spec.schema.json",
+          "sha256": "31ef56e9fe8dd5bf42ac427a601f9933839b338598646fb91cb5ab3dbb53b249"
+        },
+        {
+          "path": "config/schema/theme.schema.json",
+          "sha256": "9f82103b5c28730af41818f4587e634fb7d05453572fe9b333a8e1cab600d171"
+        },
+        {
+          "path": "config/theme.json",
+          "sha256": "1afc23a96ca1fea1070d56a920548cb0109144685041921137327620e7dce8df"
+        },
+        {
+          "path": "references/harness/browser-local.md",
+          "sha256": "b0a03adf122032d912d9045d153eeea032d03f91cd7b0926e9bf0de5c8f64a61"
+        },
+        {
+          "path": "references/harness/claude-inline.md",
+          "sha256": "bdb40033da2383c7eae19598d81628d2a3b42685296e61852cdfc816dc30ee53"
+        },
+        {
+          "path": "references/harness/codex.md",
+          "sha256": "e49dd68d74ad49393e20e610bd17ed1e00b2add9a7d31ffe1f750fee08c24d69"
+        },
+        {
+          "path": "references/harness/static.md",
+          "sha256": "5999e81152986a07ea2da2a180211dd35465a9807f2bb6b8ebeb1090c9199aca"
+        },
+        {
+          "path": "references/renderer-contract.md",
+          "sha256": "6a6a08700e14773c331847ef803dec2b428a679b301fc0db1e7dfa2213cae07e"
+        },
+        {
+          "path": "references/report-kit.md",
+          "sha256": "f32c5207f78bf2035d8a65a4cb7a79090736892d020cb28c3a75c73307a7203f"
+        },
+        {
+          "path": "references/theme.md",
+          "sha256": "b7a898d26e14417013a128427c98a104b2aaac3f794ebe6b62d9f90ffaf9914c"
+        },
+        {
+          "path": "references/ui-behavior.md",
+          "sha256": "a33bce18d273dc5bbc4a1c2d6fa0edd315c4350f4720466de6c510ce9de02e40"
+        },
+        {
+          "path": "scripts/adapters/browser.js",
+          "sha256": "ce3e0ba533f7fa7e40319b0eb6f03f3a930590ec60963c930b963018a8d9f128"
+        },
+        {
+          "path": "scripts/adapters/claude.js",
+          "sha256": "111c6df8faf38e968fc275816c560126e2cee8cb144f8fd9b815004313dc377d"
+        },
+        {
+          "path": "scripts/adapters/codex.js",
+          "sha256": "d6afb5abcc1dfbf69048045958d4b2939a54b5ee5cb49a93c538420611d081f8"
+        },
+        {
+          "path": "scripts/doctor.mjs",
+          "sha256": "155d42fc2467dd9979d74306c2be0b7bbbe45ddb3c023dd1857c4a370681898d"
+        },
+        {
+          "path": "scripts/render.mjs",
+          "sha256": "35e72c3c54c045d970501376a9062926810ce63a4031a2b5e404855c9dfd62af"
+        },
+        {
+          "path": "scripts/route.mjs",
+          "sha256": "5e2e6a746d7a80bf47eb603bf407df871756b6ac160f89cb826822b5b2b158d1"
+        },
+        {
+          "path": "scripts/serve.mjs",
+          "sha256": "cb906a760edf6aa05d4afae548352af4886b550772787c35ac521eed2899aaa7"
+        },
+        {
+          "path": "scripts/test_adapters.mjs",
+          "sha256": "fdf31b951d3bc5e456475e26a6333f4f25618aeaec6617eee1ab714778eb40f3"
+        },
+        {
+          "path": "scripts/test_renderer.mjs",
+          "sha256": "6a7a80006cf5ea4b94ed13f6c1548a9dbfedf601b3686d9a5b9152c2194f6269"
+        },
+        {
+          "path": "scripts/visual-config.mjs",
+          "sha256": "86c3e36a58d66fbe7494ce5236d2df2677875333a2f81d6b341662c1b4ebd7e9"
+        }
+      ]
+    },
+    "evaluating-take-home-assignments": {
+      "category": "hiring",
+      "summary": "Review candidate coding submissions.",
+      "requires_skills": [],
+      "requirements": [
+        "Submission files",
+        "Relevant development tools"
+      ],
+      "imported_from": ".codex/skills/evaluating-take-home-assignments",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "7fd49d5045232f903ee7a515772e6d4dc04488b20d84226b2e9d73cc61efb605"
+        }
+      ]
+    },
+    "integration-factory": {
+      "category": "crm",
+      "summary": "Build and verify Butler CRM integrations.",
+      "requires_skills": [
+        "crm-api-inventory"
+      ],
+      "requirements": [
+        "Butler checkout",
+        "Authorized workflow service access"
+      ],
+      "imported_from": ".codex/skills/integration-factory",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "83e40f8777bd8d5f565bfdb6df250d80faa3d4749073f47a386364d5a96fbcd3"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "28db299957fd740d80f04d3c697beec13187cdcca7496c91d5c5b1c0ddaa0382"
+        },
+        {
+          "path": "references/activation.md",
+          "sha256": "7b69d6f83f9aaa110f6a8842b6e0acc794c99b00d395b60c9c44fd6bf130a788"
+        },
+        {
+          "path": "references/anchor-authentication.md",
+          "sha256": "a93bd34160e3dca09a9daea2f18a272ca8077d32527d0f0329cf06de5e965f7c"
+        },
+        {
+          "path": "references/case-data-verification.md",
+          "sha256": "df55f13b0bc23e411eb6ba851223f4d3bc377d5c14374cdc5615b21736ab6512"
+        },
+        {
+          "path": "references/connector-generation.md",
+          "sha256": "5f9931bcafffd87bd549f3b5886b3f22be8f2f8509a9cb9c1966e9a28a9f7952"
+        },
+        {
+          "path": "references/document-verification.md",
+          "sha256": "78fd3e939ec724d48e5ab0fd6b08f2aa6e1fa65961e7fb78d32150999ad0a6ea"
+        },
+        {
+          "path": "references/documents.md",
+          "sha256": "b8283bd33f2a27970012a3c276b1e955a41cdbe3fe1573f0d59c72ee6d7a8606"
+        },
+        {
+          "path": "references/nightly-sync.md",
+          "sha256": "c540041803118a4546bed799e9672e8b950759eba5af1508bd299ec38d74033a"
+        },
+        {
+          "path": "references/normalization.md",
+          "sha256": "590c22522a0080a40145928271d5b40d02b371473ff1ff5da4eee5d3c17b6a75"
+        },
+        {
+          "path": "references/production-rollout.md",
+          "sha256": "0fcbd19a982eff166ae01ddb039650fc978a83e338b207fc3b100e66c733e9e4"
+        },
+        {
+          "path": "references/self-serve-setup.md",
+          "sha256": "2a37ef43f524a39379b883c9ab0fc64259531cf06a7f0b1a83dc22015c997fbf"
+        },
+        {
+          "path": "references/verification-summary.md",
+          "sha256": "abc8c0300cb171d117c3ccb40cf4945a6a8572f2f2db2b00e7bebcaf320f05a9"
+        }
+      ]
+    },
+    "kaushik-replies": {
+      "category": "communication",
+      "summary": "Draft replies and comments in Kaushik's voice.",
+      "requires_skills": [],
+      "requirements": [
+        "Service access for reading or posting"
+      ],
+      "imported_from": ".codex/skills/kaushik-replies",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "a7ce38186d15868d2c989f5475f5298819fce08a5431897692b625f8292f214e"
+        },
+        {
+          "path": "references/draft-vs-sent.md",
+          "sha256": "b91929d8618aeb255d99104f137b5ec57583f4c741676e89136cf829b1d4f483"
+        }
+      ]
+    },
+    "response-design": {
+      "category": "presentation",
+      "summary": "Choose answer formats and visual layouts.",
+      "requires_skills": [
+        "dynamic-visual-reply"
+      ],
+      "requirements": [
+        "Node.js for format routing"
+      ],
+      "imported_from": ".codex/skills/response-design",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "9cc5980188521cd2fb8feaa824a5056198222eb327f43ab528dcd2a3e1df8e34"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "b1f376ee8247a5a9e3ffe75da2a0a049b9b90c5a492f704512535a2800161735"
+        },
+        {
+          "path": "assets/adaptive-colors.css",
+          "sha256": "c0d9b2eea8748db16a348231fc68183a0e5502cdbce4aa84d1b89916bfbfd4d3"
+        },
+        {
+          "path": "references/custom-visuals.md",
+          "sha256": "7f86c08c391b56a7542d45052c95a2745711f24db2a6344fffdf6340f408d64b"
+        },
+        {
+          "path": "references/setup.md",
+          "sha256": "ca4ba490f80158a1549fe0a623f81da5cd95f2c6ff58b6a9d2ee3d2d3cf731ed"
+        }
+      ]
+    },
+    "reverse-engineer-anything": {
+      "category": "engineering",
+      "summary": "Inspect packaged apps, artifacts, and runtimes.",
+      "requires_skills": [],
+      "requirements": [
+        "REA tools",
+        "Target-specific analysis engines when required"
+      ],
+      "imported_from": ".agents/skills/reverse-engineer-anything",
+      "source_repository": null,
+      "upstream": {
+        "url": "https://github.com/morluto/rea",
+        "revision": null,
+        "package_version": "6.7.0",
+        "note": "The installed instructions reference this package version; no upstream Git revision was established."
+      },
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "fbcd39d6abe803cf7aa49c1880815bc8e22ba2af87a23681944f687bb7629eb1"
+        },
+        {
+          "path": "references/android-applications.md",
+          "sha256": "67a9237d76a5b736640c6404f5e1fe01d83369848142feb7e11d78f4a5e62732"
+        },
+        {
+          "path": "references/connection-and-recovery.md",
+          "sha256": "a33760c84ae100f6ffd27d666e515956c5014ac33a6ee2414807833ae666a2b1"
+        },
+        {
+          "path": "references/evidence-workflows.md",
+          "sha256": "2bdee98a843d018cf850c706111bb74c459ba8640da00799e9208122e4d5ab80"
+        },
+        {
+          "path": "references/javascript-applications.md",
+          "sha256": "aaa78502a3e95268f6269e75f373908045291fedf6ddd106001555ed06bb2bf6"
+        },
+        {
+          "path": "references/native-and-artifacts.md",
+          "sha256": "18b8828aec6476be03ca92bdb9506c47cc9ef8c1415c37d33e4af2f8c55cf8f9"
+        },
+        {
+          "path": "references/runtime-observation.md",
+          "sha256": "fea85e2005a8fd1c86a946eeede24c20e57592a1deb36576b45216e9854803c8"
+        }
+      ]
+    },
+    "review-mr": {
+      "category": "engineering",
+      "summary": "Review GitLab merge requests and CI.",
+      "requires_skills": [],
+      "requirements": [
+        "GitLab access",
+        "Repository verification tools"
+      ],
+      "imported_from": ".codex/skills/review-mr",
+      "source_repository": {
+        "url": "https://gitlab.com/butlerinc/internal-skills",
+        "path": "kaushik/skills/review-mr",
+        "revision": "ddfb5905da0f3a5b231b41d175812fbe84833059",
+        "note": "Imported working-tree files; their hashes identify the exact snapshot."
+      },
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "aeb2a0ac96984951a91d46a8576627291f731f3ff93ece5e872becde49decd95"
+        },
+        {
+          "path": "scripts/create_gitlab_draft_note.py",
+          "sha256": "18a153b9d9251f8dac396097169846b3c7f9df97af806746e5084bf2acd40437"
+        }
+      ]
+    },
+    "slack-triage-monitor": {
+      "category": "communication",
+      "summary": "Triage Slack asks and prepare attached drafts.",
+      "requires_skills": [
+        "kaushik-replies"
+      ],
+      "requirements": [
+        "Slack tools",
+        "Parallel agent support",
+        "Local state directory"
+      ],
+      "imported_from": ".codex/skills/slack-triage-monitor",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "066618276e8eb181227096a01e8260157d249234a268948416ded6a5c5df4d68"
+        },
+        {
+          "path": "references/triage-policy.md",
+          "sha256": "6f8da2e4a2601df9301d311380b2255850b3b91036086d323cc381b0632fb305"
+        },
+        {
+          "path": "scripts/state.py",
+          "sha256": "2d10d0862e7124a75eaba9b381bd1ae95930f5651818ae18e682d2eecfb5b60b"
+        },
+        {
+          "path": "scripts/test_state.py",
+          "sha256": "4c7bf3e94eaebf9acad932c4b2b4e077f7f2873e842b0fec991f5f55b7a159f8"
+        }
+      ]
+    },
+    "stacked-mrs": {
+      "category": "engineering",
+      "summary": "Create and maintain stacked Butler merge requests.",
+      "requires_skills": [],
+      "requirements": [
+        "GitLab authentication",
+        "glab",
+        "git-spice"
+      ],
+      "imported_from": ".codex/skills/stacked-mrs",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "c8837ad47d3631409815a5ca1f4b228b98caffb52f2ce2b87abeca8f26362b89"
+        }
+      ]
+    }
+  }
+}

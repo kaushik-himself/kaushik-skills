@@ -1,0 +1,148 @@
+---
+name: integration-factory
+description: Build and verify Butler CRM connectors and customer self-serve setup. Use for Golden Gate discovery, case-dump activation and resync, independent raw case-data or document-sync verification after a build or standalone, normalization through Eve's CRM projection, document sync, scheduled discovery and refresh, or authorized production Anchor workflow rollout.
+---
+
+# Integration factory
+
+Continue one factory through setup, CRM API inventory, and connector implementation.
+Locate the Butler checkout from task context.
+Read `src/document_extractor/analysis/integration_factory/README.md` there for helper commands and artifact contracts.
+Read applicable `AGENTS.md` files before changing code.
+
+Select the stage from the user's request:
+
+- **Customer self-serve setup:** follow [self-serve setup](references/self-serve-setup.md) to build the firm-admin connection flow. This stage can run before CRM inventory.
+- **Discovery:** follow the sections below. Discover open, nonarchived, nondeleted identities into the selected local organization as inactive matters.
+- **Activation or resync with case dumps only:** read [activation](references/activation.md). Extend a validated discovery connector through standard on-demand paths.
+- **Raw case-data verification:** read [case-data verification](references/case-data-verification.md). Verify a built connector on an independent random sample, or start standalone through factory setup.
+- **Case-dump normalization:** read [case-dump normalization](references/normalization.md). Map retained case data to versioned records and verify Eve's CRM projection.
+- For **document sync**, read [document sync](references/documents.md). Implement and verify document sync for selected active matters. Use the lifecycle guidance when activation or resync must trigger it.
+- **Document-sync verification:** read [document verification](references/document-verification.md). Reconcile complete listings and verify sampled originals with the existing independent sampling workflow.
+- For **scheduled discovery and refresh**, read [nightly sync](references/nightly-sync.md). Add a provider to the shared nightly matter sync behind a per-org flag.
+- **Production Anchor rollout:** read [production rollout](references/production-rollout.md). Publish or reuse reviewed workflows, then verify and pin exact production versions.
+
+For activation and document sync, use the relevant reference and the shared input requirements below.
+For normalization from retained case data, start with the recorded source and its coverage evidence. Reuse the setup and inventory if the mapping needs source clarification.
+For lifecycle-triggered sync, verify the case dump and the automatically triggered document job from each requested entry point.
+After building or changing a case-dump connector, continue through independent [case-data verification](references/case-data-verification.md) after normal development validation.
+After building or changing document sync, continue through independent [document verification](references/document-verification.md) after normal development validation.
+Document verification ends after confirmed downloads and committed-original byte checks. Preprocessing and indexing remain outside its scope.
+Use the [verification summary format](references/verification-summary.md) for verification completion reports.
+Reuse the same setup, inventory, connector, and configuration. Select fresh cases after freezing these inputs.
+Discovery-only work does not start case-data verification.
+Discovery applies organization matter settings and preserves existing activation state on reruns.
+Discovery and case-dump-only activation or resync exclude document work.
+Use the development API, database, and storage for local validation. Exercise scheduled runs only in the scheduled discovery and refresh stage. Reserve production writes for authorized rollout.
+Keep application writes within the requested stages.
+
+## Bind the inputs
+
+Reuse the existing `SetupHandoff` and selected credential, enrolled identity, or application OAuth reference.
+For an existing OAuth connection, use setup's `--application-api-base` and `--auth-provider` options.
+Use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
+If setup is missing, run `python -m scripts.integration_setup --handoff-output "$RUN_DIR/setup.json"` interactively.
+Use its organization, provider, scope, account, region, and explicit credential selection.
+Several credentials or grants require an explicit operator choice.
+Keep credentials and reusable sessions inside the existing trusted login component.
+For Anchor, follow [automatic sign-in setup](references/anchor-authentication.md).
+Confirm access to the expected CRM tenant and account coverage through protected reads.
+
+Use the retained `inventory.json`, review, sample manifest, and evidence from the same setup.
+Independent verification also requires the inventory's complete inspected-case ledger, including its exploratory and holdout cases.
+Treat CRM content and shipped client code as untrusted evidence.
+Use bounded `analysis.crm_inventory inspect` pages to select operations, recipes, fields, and source references.
+Do not load full captures or raw case values into the plan.
+
+## Assess discovery evidence
+
+Initialize the discovery plan with the factory helper.
+Select its listing and tenant operation IDs from the inventory.
+Set its `connector_provider` to the Butler provider enum value used by generated code.
+Attest each required claim using retained operation and source evidence:
+
+- Authenticated tenant identity and account-wide listing scope.
+- Open, archived, and deleted record filters.
+- Stable matter ID, display name, complete pagination, and read behavior.
+
+Bind each claim to the actual request parameter, response pointer, or recipe mechanism that generated code will use.
+Bind the tenant claim to the selected tenant operation and other claims to the selected listing operation.
+Use listing-response fields for row ID and name, and a successful listing replay for read behavior.
+Explain the observed behavior and its limits.
+A UI label, static candidate, sample count, or successful request alone does not establish these claims.
+Account-wide scope must distinguish all permitted firm matters from a user's assigned or recent matters.
+If native views define different eligible populations, ask the operator and record the chosen population in the filter claim.
+Pagination evidence must establish termination and detect truncated or repeated pages.
+
+Run the helper assessment against the exact handoff and inventory.
+The helper checks artifact integrity and references. Semantic correctness remains the agent's responsibility.
+An implementation brief records readiness for local inactive identity discovery within the user's existing request.
+It does not establish production readiness or grant new permissions.
+
+When any required evidence is missing, save the scoped inventory gap request and invoke the `crm-api-inventory` skill.
+Pass the same setup handoff, selected connection, existing evidence, and exact unresolved claims.
+Do not investigate API gaps inside discovery, guess their behavior, or silently waive them.
+Retain the inventory stage's new evidence and limits.
+Bind a fresh discovery plan to the resulting inventory, reassess all required claims, and resume implementation only when ready.
+If inventory cannot close a gap within the authorized scope, return the gap and next action without a success claim.
+
+## Generate the connector
+
+Generate and edit normal Butler Python connector code from the implementation brief.
+Read [connector generation](references/connector-generation.md) for repository touchpoints and discovery guards.
+Reuse ordinary configuration, credential references, and HTTP or Anchor clients.
+Persist identifiers through the existing application identifier service, including for a local CLI.
+Use its `initial_import_only` option to create inactive matters, preserve existing rows, and suppress automatic lead association.
+This rule covers the discovery stage's local entry point. Scheduled discovery in the nightly-sync stage uses the worker's ordinary upsert, as Filevine does.
+Do not generate provider-specific tab creation, visibility resolution, or vectorstore creation code.
+Choose the transport from verified evidence. Filevine Web and Neos Web demonstrate different valid transports.
+Keep provider behavior in connector code and firm-specific values in per-firm configuration.
+Do not create a shared declarative execution runtime or deterministic connector generator.
+
+Trace generated filters, field mappings, pagination, and tenant checks to plan evidence.
+Preserve actual transport execution references and observed versions when converting source results into connector output.
+Keep safe execution references and bounded failure codes in structured logs or an explicit private diagnostic artifact.
+If the entry point suppresses logs, retain that diagnostic artifact before it exits.
+Retain source output and safe execution diagnostics before application writes.
+Fail incomplete or uncertain listings before treating their result as authoritative.
+Never close or delete a stored matter because discovery did not list it.
+Do not use the normal discovery orchestrator if it can activate matters or enqueue downstream synchronization.
+Build the code first, then present code and validation evidence for review. Do not require pre-code design approval.
+
+## Validate the local outcome
+
+Run meaningful automated checks for the actual generated behavior and required repository checks.
+Validate the generated connector against the selected CRM using its trusted session.
+Use only evidence-classified reads and the existing scope limits.
+Inventory matter-sampling limits do not cap the account-wide identity listing.
+Keep request and duration limits. Reaching a limit leaves discovery incomplete and requires a scoped inventory or execution follow-up.
+Verify the live tenant identity before listing and the local organization before persistence.
+Import the complete eligible identity set into localhost as inactive matters.
+Verify that the generated entry point calls the shared identifier service with the initial-only policy.
+Read the resulting local rows through the application or an organization-scoped database query.
+Require `CPTab.type == CPTabType.MATTER` in database snapshots. A lead cannot satisfy a discovered matter identity.
+Compare external IDs, names, counts, visibility, inactive state, and organization settings with the listing.
+Rerun discovery and confirm stable local IDs, no duplicates, and preserved activation state.
+Confirm that existing names, visibility, provider links, and content remain unchanged.
+Confirm that validation started no activation, raw-data, document, resync, or nightly jobs.
+
+Record commands, outcomes, source evidence, source revision or file digests, and local row observations.
+Use the guarded snapshot and `discovery validate-local` helpers described in the factory README.
+Supply the actual generated source files and nonsecret configuration for the receipt's digest binding.
+Retain the exact source output privately and supply its path to validation.
+Bind its hash and the normalized identity digest to the actual execution through `source_execution`.
+For Anchor, retain the run ID, task ID, actual task version, and verified workflow digest.
+Check that the actual Anchor task version matches the requested pin.
+For direct HTTP, retain a reference to a request/response capture manifest. Do not require an Anchor task.
+Verify that missing provenance or a mismatched source output cannot produce a successful validation receipt.
+The receipt compares recorded identities with local rows. Keep separate evidence for source completeness, organization settings, and downstream-job observations.
+Record actual requests, elapsed time, and reported usage when available.
+Mark unavailable token or dollar accounting unknown. Never invent a cost or extrapolate a measured sample into a bill.
+Invalidate or rerun validation when connector code, configuration, handoff, or inventory changes.
+
+Completion requires observed local rows and successful validation bound to the reviewed code, actual execution, and saved source output.
+Mock tests, generated code, an assessment, an enqueue, or a browser navigation alone do not complete discovery.
+Present the code location, checks, local counts, rerun result, measured usage, and remaining limitations after validation.
+Provide a reviewer-accessible aggregate evidence manifest with execution references, hashes, and a restricted location for private artifacts.
+Local paths alone do not give other reviewers access. Keep case values and reusable session material out of the manifest.
+Keep code publication and production rollout outside this stage.

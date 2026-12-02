@@ -1,0 +1,18 @@
+{
+  "draftVersion": "1.0.0",
+  "sha256": "c9a694c53c3617e61da9499d961bb5c33fd5f8517ebd712ab91a5646f3dc7f9c",
+  "sri": "sha384-UPABYLP67VfU5cQw2nLVc8HNg6UCnm+iuGQ9HTX4yJYOhEQuyNXqT2VYTvBC5hzK",
+  "bytes": 84584,
+  "views": [
+    "table",
+    "cards",
+    "form",
+    "kanban",
+    "flow"
+  ],
+  "adapters": [
+    "codex",
+    "claude-inline",
+    "browser-local"
+  ]
+}
