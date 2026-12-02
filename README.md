@@ -2,7 +2,7 @@
 
 Private personal collection of 12 agent skills.
 Each skill has one directory under `skills/<name>/`, including its references, scripts, and assets.
-The initial import preserves all 90 skill files without changing their contents.
+The initial import preserved all 90 skill files. Later commits record changes to these canonical files.
 
 ## Catalog
 
@@ -84,16 +84,28 @@ The private `internal-skills` repository supplied `review-mr`.
 The ADHD and REA entries retain their upstream source links.
 
 Edit canonical skills here, validate the change, and commit it.
-Do not assume that existing local installations now point here. This setup does not change them.
-Coordinate future `review-mr` changes with its `internal-skills` source until you deliberately migrate ownership.
+This repository is the source of truth for all 12 local Codex skills, including `review-mr`.
+The `internal-skills` repository records the historical source for that import.
 Preserve third-party notices. This collection does not apply a new blanket license to imported skills.
+
+## Local Codex installations
+
+All 12 directories under `~/.agents/skills/` link to their canonical directories in this checkout.
+Existing compatibility paths under `~/.codex/skills/` also link here.
+Edit files in this checkout. The symlinks expose those edits to local Codex without another copy step.
+Keep this checkout at its current path, or update the symlinks after moving it.
+
+The migration stores previous directories and symlinks under `~/.codex/skill-backups/`.
+Each timestamped backup includes a manifest with the original paths and replacement targets.
+The migration preserves Claude installations and the historical `internal-skills` checkout.
+It does not change Codex Cloud.
 
 ## Existing portability gaps
 
 The import preserves existing behavior, including these known constraints:
 
 - `slack-triage-monitor` contains laptop-specific paths for its state, scripts, Butler checkout, and reports.
-- `delete-all-matters` references its previous Claude installation path and local API documentation.
+- `delete-all-matters` references local API documentation. Its script command uses the directory containing the loaded skill.
 - `adhd` references `SOURCE-SPEC.md`, which the installed source does not contain.
 - The integration factory production rollout reference has a location-dependent link. Resolve `docs/anchor-workflow-pins.md` from the Butler checkout.
 - REA, Anchor, Slack, GitLab, and other service requirements need separate setup. Installing instructions does not provide those tools or credentials.

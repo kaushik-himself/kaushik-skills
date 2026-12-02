@@ -19,8 +19,9 @@ Bulk-deletes all matters in an Eve org using the public REST API. Lists all matt
 
 4. **Run the script** using the Bash tool:
    ```bash
-   cd ~/.claude/skills/delete-all-matters && python delete_matters.py --api-key <KEY> --base-url <BASE_URL>
+   python3 "<skill-directory>/delete_matters.py" --api-key <KEY> --base-url <BASE_URL>
    ```
+   Use the directory that contains this `SKILL.md` for `<skill-directory>`.
    Add `--dry-run` to list matters without deleting (useful for preview).
 
 5. **Report results** — relay the summary output: matters deleted, skipped (null externalId), and any failures.
