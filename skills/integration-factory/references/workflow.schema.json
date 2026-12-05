@@ -55,7 +55,7 @@
       "then": {"properties": {"status": {"not": {"const": "complete"}}}}
     },
     {
-      "if": {"properties": {"steps": {"properties": {"production_rollout": {"properties": {"status": {"not": {"const": "excluded"}}}}}}}},
+      "if": {"properties": {"steps": {"properties": {"production_rollout": {"properties": {"status": {"not": {"enum": ["excluded", "blocked"]}}}}}}}},
       "then": {"properties": {"binding": {"properties": {"production_authorization": {"$ref": "#/definitions/artifact"}}}}}
     },
     {

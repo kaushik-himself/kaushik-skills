@@ -15,7 +15,9 @@ This choice selects the workflow. The checkpoint's separate `mode` still control
 In `routing_check`, inspect supplied metadata and report proposed stages without dispatching authentication, CRM reads, or application jobs.
 Apply execution instructions below only in `execute` mode.
 Preserve the selected provider, organization, tenant, connection, and requested scope when resolving existing work.
-For a fresh run, follow [deterministic startup](startup.md), complete trusted auth, and resume only the selected stages.
+For a fresh run, follow [deterministic startup](startup.md) to collect nonsecret metadata and initialize its private workflow checkpoint.
+Bind startup metadata to setup inputs. Dispatch setup through the ordinary stage procedure before authentication or enrollment.
+Persist its running attempt and dispatch key before the trusted component starts. Resume only the selected stages after setup returns.
 Apply startup's browser-access prerequisites before selected inventory work. Continue setup-only runs with scoped final checks.
 For continuation or repair, use the supplied checkpoint or bounded local artifact metadata to identify the selected run.
 Ask the runner directly when the target is missing or several local runs match.
@@ -24,7 +26,7 @@ Do not open CRM case payloads to identify a run or request credentials already h
 
 | Runner choice | Start here | Work to execute |
 | --- | --- | --- |
-| **Start fresh** (`fresh`) | Collect CRM, organization, and auth choices through the [startup CLI](startup.md). Complete trusted auth and bind its setup handoff. | Run inventory when selected, then the existing development workflow within the requested scope. Preserve application data and earlier run artifacts. |
+| **Start fresh** (`fresh`) | Collect CRM, organization, and auth choices through the [startup CLI](startup.md). Bind its artifact to the checkpoint and dispatch setup. | Run inventory when selected, then the existing development workflow within the requested scope. Preserve application data and earlier run artifacts. |
 | **Continue existing** (`continue`) | Locate the selected workflow checkpoint and its latest continuation. | Reconcile active jobs, verify retained evidence, and resume unfinished or stale steps. When no checkpoint exists, seed one from the existing integration and validated artifacts. |
 | **Fix existing** (`fix`) | Locate the selected integration, reported failure, and available findings or receipts. | Diagnose the issue and run its responsible stages, prerequisites, and verification. Keep unaffected stages outside the repair scope. |
 
@@ -55,6 +57,8 @@ Repair selects only affected stages and their required prerequisites and verific
 Record an explicit scope reason for each excluded step. Missing evidence, tools, or access blocks a required step. It does not exclude it.
 An existing implementation can satisfy a step through current validation evidence. Its presence in source code alone cannot satisfy it.
 Production rollout requires authorization for its named deployment and workflows. A full development request does not select it.
+Keep a requested rollout blocked while its approval is missing. Save its approval binding as null until approval exists.
+Do not mark it pending, running, or completed without that authorization artifact.
 Keep publication, tenant enablement, backfills, and production schedules within the existing stage's authorization boundaries.
 For an audit-only request, execute its authorized verification procedure and retain unresolved findings without making repairs.
 When fresh audit evidence requires ordinary development jobs, execute them only within the audit's requested scope.

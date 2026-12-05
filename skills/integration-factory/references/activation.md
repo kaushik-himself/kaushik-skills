@@ -4,6 +4,11 @@ Use this stage for requested activation or resync after successful inactive disc
 Read the factory README for helper commands and the typed execution contract.
 Keep the discovery stage's eligibility, identity, transport, and tenant guarantees.
 
+For an existing connector's standalone repair, use the [standalone resync contract](case-data-verification.md#continue-the-same-integration) when targets lack discovery receipts.
+Validate explicit local targets, source identities, tenant evidence, ordinary resync jobs, and committed readback with that existing contract.
+Return those targeted receipts to continuation. They do not establish discovery or complete discovery-based activation.
+The discovery-bound initialization below applies when a validated discovery plan and receipt exist. Never fabricate them for standalone resync.
+
 ## Bind the stage
 
 Reuse the setup handoff, selected connection, inventory, discovery plan, and successful discovery receipt.

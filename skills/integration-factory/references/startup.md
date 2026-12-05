@@ -55,6 +55,10 @@ It does not authenticate, prove tenant access, start inventory, or complete the 
 ## Complete trusted auth
 
 Read the startup artifact and continue with the selected auth method without another project-context search.
+Before authentication or enrollment, bind that artifact to a private workflow checkpoint and save a running setup attempt.
+Retain the dispatch key, attempt count, selected targets, and remaining budget before the trusted component starts.
+Save its execution or identity reference as soon as it returns. Reconcile an uncertain enrollment outcome before retrying.
+On resume, reuse the retained attempt and connection result. A missing handoff alone does not justify another enrollment.
 
 - **Anchor:** follow [hosted CRM sign-in](anchor-authentication.md) in the configured workspace. Reuse the selected matching identity or enroll it there.
 - **Application:** reuse the selected Eve connection or open Eve's ordinary sign-in flow. Keep credential entry and MFA in that flow.

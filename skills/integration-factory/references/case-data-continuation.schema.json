@@ -53,7 +53,7 @@
     {"if": {"properties": {"binding": {"anyOf": [{"properties": {"provider": {"type": "null"}}}, {"properties": {"organization_id": {"type": "null"}}}]}}}, "then": {"properties": {"binding": {"properties": {"handoff": {"type": "null"}, "tenant_evidence": {"type": "null"}}}}}},
     {"if": {"properties": {"binding": {"properties": {"handoff": {"type": "null"}}}}}, "then": {"properties": {
       "status": {"not": {"const": "verified"}},
-      "actions": {"contains": {"properties": {"stage": {"const": "setup"}, "action": {"const": "restore_prerequisite"}, "status": {"enum": ["pending", "running", "blocked", "failed"]}}}}
+      "actions": {"items": {"if": {"properties": {"action": {"const": "rerun_verification"}}}, "then": {"properties": {"status": {"enum": ["blocked", "completed", "failed"]}}}}, "contains": {"properties": {"stage": {"const": "setup"}, "action": {"const": "restore_prerequisite"}, "status": {"enum": ["pending", "running", "blocked", "failed"]}}}}
     }}},
     {"if": {"properties": {"mode": {"const": "routing_check"}}}, "then": {"properties": {
       "status": {"not": {"const": "verified"}},

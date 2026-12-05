@@ -1,4 +1,4 @@
 interface:
   display_name: "Integration Factory"
-  short_description: "Start, continue, or fix CRM integrations"
-  default_prompt: "Use $integration-factory and ask whether I want to start fresh, continue an existing integration, or fix an existing integration, then run that workflow."
+  short_description: "Connect, start, continue, or fix CRM integrations"
+  default_prompt: "Use $integration-factory to connect a CRM through credential setup, or ask whether I want to start fresh, continue an existing integration, or fix an existing integration, then run that workflow."
