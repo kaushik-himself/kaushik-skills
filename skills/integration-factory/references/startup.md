@@ -79,6 +79,9 @@ Fresh browser inventory requires a matching browser identity and its enabled Eve
 An application-login handoff provides metadata. It does not provide browser access or an Anchor grant.
 When those browser prerequisites remain absent, retain an inventory blocker and continue independent authorized work.
 Once the required browser access exists, invoke `crm-api-inventory` with the handoff and selected connection.
-Start with API catalog and population metadata. Reserve untouched verification cases before inspecting business payloads.
-Pass protected IDs and the complete inspection history through the existing [sampling procedure](case-data-verification.md#reserve-before-case-exploration).
+Start with API catalog and population metadata.
+When the selected scope includes raw case-data verification, reserve untouched verification cases before inspecting business payloads.
+Pass protected IDs and complete inspection history through the existing [sampling procedure](case-data-verification.md#reserve-before-case-exploration).
+Discovery-only inventory does not require the raw verification holdout or its metadata feature rules.
+Retain all inspected cases in history so later verification can exclude them.
 Then continue detailed inventory and the existing workflow. Do not add another connector executor or sampling algorithm.

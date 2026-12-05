@@ -96,7 +96,9 @@ Allow at most three repair rounds and one transient execution retry per unchange
 Start `round` at zero and increment before each repair cycle. Keep the count cumulative across resumptions.
 Charge all stages, retries, and authentication recovery against the same remaining request and duration budgets.
 Unknown historical usage does not create a fresh allowance. Recover the remaining budget before new live work.
-An explicit additional allowance can permit future work while historical usage remains recorded as unknown.
+An additional allowance does not make unknown historical usage usable by native verification tooling.
+Before successor initialization, recover the numeric cumulative usage and bind updated limits through the supported plan inputs.
+If the existing helper cannot enforce an authorized top-up, retain that blocker. Do not reset usage or invent a replacement budget.
 Apart from the single transient retry, do not repeat an unchanged failed action without new evidence or a relevant repair.
 Stop automatic continuation when a repair round adds no relevant change or new evidence.
 Use successor artifacts to preserve history. Set `previous` to the prior continuation and retain original verification times and verdicts.

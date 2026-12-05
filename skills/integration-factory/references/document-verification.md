@@ -30,6 +30,8 @@ Do not implement a separate uploader, attachment transaction, or document reconc
 Exercise activation or Resync when the requested integration includes their document handoffs.
 Observe each handoff's fresh document run and verify its downloads before testing the next entry point.
 Retain distinct run references. A reused run cannot prove a fresh Resync invocation.
+Wait until the document job leaves `WAITING_FOR_CHILDREN` before requesting a fresh Resync run.
+Dispatch cannot start a fresh run from that status, even when the download receipt passes.
 Document verification does not enable document work for discovery or case-dump-only verification.
 
 ## Reuse independent selection
@@ -176,7 +178,7 @@ HTTP success, a preview link, or metadata alone does not establish original-byte
 
 Read back each selected document's committed original from `CPDocument.original_uri` in development storage.
 The guarded snapshot checks object size with a metadata request before it requests the body.
-It pins the body request to that object version or ETag.
+It pins the current-object body request to that ETag.
 Include `readback_storage_requests` in reported request usage, including metadata checks for files that exceed the byte allowance.
 Require matching length and SHA-256 against the independent source bytes for that file and version.
 For an already split document, compare the parent original. Do not inspect derivative parts as a verification condition.

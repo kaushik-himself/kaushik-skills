@@ -4,6 +4,9 @@ Use three parallel codegen workers by default when independent implementation ta
 Dispatch fewer workers when scope or dependencies provide less work. Do not create unrelated tasks to fill the pool.
 Use this procedure inside [the workflow coordinator](full-workflow.md), including authorized repairs from [raw-case continuation](case-data-continuation.md).
 This procedure changes implementation scheduling. Existing stages still establish execution, persistence, and verification evidence.
+In `routing_check`, inspect task metadata and propose work only.
+Do not create worktrees, launch workers, commit code, integrate results, or change historical task states in that mode.
+The launch and integration procedures below apply only in `execute` mode.
 
 ## Establish the shared foundation
 

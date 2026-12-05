@@ -179,7 +179,7 @@ Validate the canonical and installed skill, then use the README's independent fo
 
 Completion requires normal activation and resync execution, completed raw-data jobs, active rows, readable dumps, and successful validation.
 After building or changing the case-dump connector, continue with [case-data verification](case-data-verification.md) on an independent random sample.
-When raw-case continuation dispatches a repair action, return activation validation receipts to that caller first.
+When the workflow coordinator or raw-case continuation dispatches activation, return validation receipts to that caller first.
 Do not select or execute independent verification inside the nested repair action.
 The caller dispatches `rerun_verification` after all required repair and sampling dependencies complete.
 Add these implementation and validation cases to the development-case exclusions before selecting that sample.

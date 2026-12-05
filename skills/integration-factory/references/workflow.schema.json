@@ -9,6 +9,14 @@
     "run_id": {"type": "string", "minLength": 1},
     "entry_mode": {"enum": ["fresh", "continue", "fix"]},
     "mode": {"enum": ["execute", "routing_check"]},
+    "invocation": {
+      "type": "object", "additionalProperties": false, "required": ["scope", "temporary", "selected_steps"],
+      "properties": {
+        "scope": {"type": "string", "minLength": 1},
+        "temporary": {"type": "boolean"},
+        "selected_steps": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/step_id"}}
+      }
+    },
     "status": {"enum": ["ready", "running", "complete", "needs_input", "incomplete"]},
     "previous": {"$ref": "#/definitions/optional_artifact"},
     "binding": {
@@ -53,6 +61,23 @@
     {
       "if": {"properties": {"status": {"const": "complete"}}},
       "then": {
+        "allOf": [{
+          "if": {"properties": {"binding": {"properties": {"handoff": {"type": "null"}}}}},
+          "then": {"properties": {"steps": {"properties": {
+            "setup": {"properties": {"status": {"const": "excluded"}}},
+            "self_serve_setup": {"properties": {"status": {"const": "excluded"}}},
+            "sampling": {"properties": {"status": {"const": "excluded"}}},
+            "crm_inventory": {"properties": {"status": {"const": "excluded"}}},
+            "discovery": {"properties": {"status": {"const": "excluded"}}},
+            "activation": {"properties": {"status": {"const": "excluded"}}},
+            "case_data_verification": {"properties": {"status": {"const": "excluded"}}},
+            "documents": {"properties": {"status": {"const": "excluded"}}},
+            "document_verification": {"properties": {"status": {"const": "excluded"}}},
+            "nightly_sync": {"properties": {"status": {"const": "excluded"}}},
+            "production_rollout": {"properties": {"status": {"const": "excluded"}}},
+            "normalization": {"properties": {"status": {"const": "completed"}}}
+          }}}}
+        }],
         "properties": {
           "mode": {"const": "execute"},
           "next_action": {"type": "null"},
@@ -64,8 +89,7 @@
           }},
           "binding": {"properties": {
             "provider": {"type": "string", "minLength": 1},
-            "organization_id": {"type": "string", "minLength": 1},
-            "handoff": {"$ref": "#/definitions/artifact"}
+            "organization_id": {"type": "string", "minLength": 1}
           }},
           "steps": {
             "patternProperties": {".*": {"properties": {"status": {"enum": ["completed", "excluded"]}}}},

@@ -157,6 +157,8 @@ For numbered groups, declare `request_page_index_pointer` and `request_page_size
 Query page values use canonical decimal strings. JSON body page values use integers.
 The verifier groups the complete request after removing only these two page fields. It preserves all parent IDs and other filters.
 Declare `group_parent` to bind grouped membership to independently captured parent records.
+Select the collection declared by the parent operation's `records_pointer` in every captured parent response.
+A complete empty parent collection permits an empty child operation. Retain its operation ID with `pages: []`.
 Use a wildcard `records_pointer` when parent records span response pages. Include every independently captured parent response body.
 Issue one child request per distinct bound parent value, even when several records share that value.
 Set its `parent_operation_id`, packet `records_pointer`, and per-record `identity_pointer` from that complete parent read.
@@ -206,7 +208,9 @@ Attach the result to the factory completion report.
 Unresolved required checks prevent a claim of verified raw-data coverage.
 Successful helper checks do not establish undiscovered provider surfaces or configurations outside the tested scope.
 Retain the verifier's findings and frozen evidence before any repair.
-Continue through [raw-case continuation](case-data-continuation.md) for outstanding findings, coverage limits, or preflight failures.
+For standalone verification, continue through [raw-case continuation](case-data-continuation.md) for outstanding findings, coverage limits, or preflight failures.
+When continuation dispatches `rerun_verification`, return the report or preflight failure to that caller first.
+Do not recursively start another continuation. The caller records the result and usage before selecting further actions.
 The factory invokes authorized repair stages. The verifier itself does not change connector code or publish MRs.
 
 ### Compare declared datetime fields

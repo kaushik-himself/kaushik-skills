@@ -44,10 +44,13 @@ After recording the choice and resolving required inputs, execute the selected w
 
 Reuse the setup, selected connection, tenant, inventory, private evidence directory, and authorized development targets.
 A fresh complete development request includes every step below except production rollout, unless the user specifies a narrower scope.
-Continuation preserves the saved scope unless the current request explicitly changes it.
-Apply current scope limits and action restrictions before selecting executable steps.
-Archive the earlier scope and evidence. Exclude deferred stages from this invocation with the current scope reason.
-Do not erase their unfinished work or earlier receipts. A narrower run cannot complete the earlier broader scope.
+Keep the resumable scope in `binding.scope`. Change it only when the request changes the run's lasting scope.
+Record temporary limits in `invocation`, with `scope`, `temporary: true`, and the selected step IDs.
+Keep deferred steps in their durable states. Do not mark them excluded solely for a temporary limit.
+Dispatch only steps selected for this invocation, including their required prerequisites. Preserve earlier evidence and unfinished work.
+On an ordinary resume without a new limit, select the durable scope and revalidate deferred steps before dispatch.
+Recover earlier durable scope from history for checkpoints that stored temporary exclusions without an invocation record.
+A finished temporary invocation leaves the workflow incomplete while durable required stages remain unfinished.
 Repair selects only affected stages and their required prerequisites and verification.
 Record an explicit scope reason for each excluded step. Missing evidence, tools, or access blocks a required step. It does not exclude it.
 An existing implementation can satisfy a step through current validation evidence. Its presence in source code alone cannot satisfy it.
@@ -100,6 +103,8 @@ Never make `final_checks` depend on itself or `production_rollout`. Selected rol
 Exclude unrelated customer setup without adding it as a required dependency.
 Sampling may discover API catalog and population metadata before detailed inventory. It must protect cases before business payload inspection.
 Complete normalization changes before freezing the final raw verification plan, so that validation covers the actual dump writer.
+During a coordinated build, activation returns its ordinary receipts without selecting or reading the independent raw holdout.
+The coordinator dispatches raw verification after all selected stages that change its frozen inputs have integrated.
 Adapt dependencies only when the existing stage permits it. Record the evidence supporting the change.
 Keep discovery and case-dump-only validation free of document side effects. Test lifecycle handoffs through the document stage's combined evidence procedure.
 Record nightly implementation checks separately from an observed scheduled run. Do not claim end-to-end scheduled execution from unit checks.
@@ -170,6 +175,8 @@ Use `needs_input` only when user input is necessary and no independent authorize
 Use `incomplete` for exhausted limits, unsupported tooling, unresolved evidence, or lack of progress. Retain an actionable next step.
 Blocked live work does not stop independent authorized offline work.
 
+A normalization-only retained-file replay can exclude setup and live stages when its native receipt needs no handoff.
+Record that scope explicitly. It does not establish authenticated access or live integration readiness.
 Before `complete`, recheck all required steps against the final relevant source and configuration.
 Require no active codegen workers and no required unintegrated results. Freeze the integrated implementation before independent verification.
 Require current successful receipts, closed required findings, and the requested coverage. Exclusions need explicit scope reasons.

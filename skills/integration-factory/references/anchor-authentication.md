@@ -12,7 +12,9 @@ Reuse a matching credential-backed identity. If several identities match, ask th
 If enrollment needs a CRM login URL or sign-in method, ask the runner directly.
 For new or replacement enrollment, ask whether the account uses MFA and which factor it uses.
 Ask for factor metadata, not a secret or current code.
-Reuse a valid handoff and its recorded factor details for later stages. Ask again only when authentication recovery needs missing details.
+Reuse a valid handoff and matching recorded factor details for later stages.
+The handoff identifies the connection but does not record its MFA status. Check retained setup evidence for that metadata.
+Ask for missing MFA status and factor details when authentication recovery or requested unattended proof needs them.
 
 ## Enroll
 
