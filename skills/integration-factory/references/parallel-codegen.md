@@ -13,6 +13,8 @@ The launch and integration procedures below apply only in `execute` mode.
 Complete setup and protected sample reservation before case exploration. Keep the complete inspection history and prior-plan exclusions.
 For source-dependent implementation, create the brief after inventory establishes that component's required source claims.
 For `self_serve_setup`, use the reviewed product enrollment contract and synthetic fixtures.
+For `setup` prerequisite repairs, use the selected setup contract and offline fixtures. Keep the continuation action's `setup` stage.
+Use `self_serve_setup` for customer self-serve implementation. Workers do not perform credential enrollment or login checks.
 Setup codegen does not require CRM inventory unless its task depends on unresolved CRM source behavior.
 Bind verified operations, pagination, tenant semantics, expected behavior, and explicit scope limits to retained inventory evidence.
 Return unresolved source claims to inventory. A codegen worker cannot guess an endpoint or field meaning.
