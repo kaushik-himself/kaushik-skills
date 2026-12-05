@@ -2,6 +2,8 @@
 
 Use this path after the runner selects **Start fresh**, or explicitly requests a fresh integration in the current request.
 Ask for missing startup details directly. Do not search Slack, Linear, project sources, or other chats unless the runner requests that search.
+In `routing_check`, inspect supplied metadata and describe the route without authentication, protected reads, or inventory dispatch.
+Execute the procedure below only in `execute` mode.
 Continue from metadata collection to trusted auth, then the selected stages. Leave implementation, verification, and repairs with the existing coordinator.
 
 ## Collect nonsecret details
@@ -13,12 +15,17 @@ Reuse supplied values. The CLI can collect missing nonsecret fields from the run
 When the runner cannot use that terminal, ask for the missing fields together and pass the answers as flags.
 Do not collect passwords, API keys, MFA material, or reusable sessions in chat or startup arguments.
 
-For a new local organization, run the ordinary interactive setup first without `--organization-id`.
-Retain its generated organization UUID and name. Reuse its handoff during startup. Never invent an organization UUID.
+For a new local organization with `stored_login`, run ordinary interactive setup without `--organization-id`.
+For `anchor` or `application`, use an authorized organization provisioning path that does not collect CRM credentials.
+Do not switch authentication methods or collect a password or TOTP seed merely to create the organization.
+If no such provisioning path is available, retain a local-organization prerequisite blocker and continue independent authorized work.
+Retain the provisioned organization UUID and name. Never substitute an unprovisioned UUID.
+Build the selected auth handoff through its existing setup path. Anchor still requires the enrolled identity and enabled Eve grant.
 
 Run from `src/document_extractor` with the Butler Python environment.
 First confirm that `uv run python -m scripts.integration_factory_startup --help` succeeds.
-If the module is missing, integrate the startup CLI dependency before continuing. Do not substitute an unreviewed script.
+If the module is missing, integrate the startup CLI dependency only when the request authorizes code changes.
+Otherwise, retain the setup blocker and continue independent authorized work. Do not substitute an unreviewed script.
 
 Collect startup metadata:
 

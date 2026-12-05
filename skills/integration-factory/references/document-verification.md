@@ -132,6 +132,9 @@ The capture checks retain original folder totals. The path comparison excludes t
 
 For numbered listings, use pagination mode `numbered` and freeze `first_page_index`.
 Retain `request_page_index` and `request_page_size` on every original `ResponsePage`.
+Declare `request_page_index_pointer` and `request_page_size_pointer` within `/query` or `/body` on each numbered rule.
+Retain the complete `CaptureRequest` on each `ResponsePage` and the matching request object in its source response.
+Keep all request fields except the page index and size unchanged throughout the listing.
 Require consecutive page indexes, a constant positive page size, and a final successful empty array.
 A short nonempty page does not establish exhaustion. Other pagination modes keep their existing behavior.
 
@@ -172,6 +175,9 @@ Inspect redirects, signed links, and archive entries for their binding to the se
 HTTP success, a preview link, or metadata alone does not establish original-byte integrity.
 
 Read back each selected document's committed original from `CPDocument.original_uri` in development storage.
+The guarded snapshot checks object size with a metadata request before it requests the body.
+It pins the body request to that object version or ETag.
+Include `readback_storage_requests` in reported request usage, including metadata checks for files that exceed the byte allowance.
 Require matching length and SHA-256 against the independent source bytes for that file and version.
 For an already split document, compare the parent original. Do not inspect derivative parts as a verification condition.
 Rendered previews, converted files, and index artifacts do not replace original readback.

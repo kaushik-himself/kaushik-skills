@@ -5,14 +5,18 @@ Follow [the runner intake](../SKILL.md#choose-the-workflow) before dispatch. An 
 The factory agent executes existing stages. The checkpoint records progress. It does not execute connectors or replace ordinary application jobs.
 Read each stage's existing instructions when dispatching it. Use the Butler README for its commands and artifact contracts.
 Check each stage's required Butler helpers when dispatching that stage. Do not preflight later stages before startup or auth.
-Resolve missing source dependencies through ordinary development work, or retain a blocked step. Missing helpers cannot establish completion.
+Resolve missing source dependencies through development work only when the request permits code changes.
+Otherwise, retain a blocked step and continue independent authorized work. Missing helpers cannot establish completion.
 
 ## Start the selected workflow
 
 Record the runner's choice as `entry_mode`: `fresh`, `continue`, or `fix`.
 This choice selects the workflow. The checkpoint's separate `mode` still controls execution or an offline routing check.
+In `routing_check`, inspect supplied metadata and report proposed stages without dispatching authentication, CRM reads, or application jobs.
+Apply execution instructions below only in `execute` mode.
 Preserve the selected provider, organization, tenant, connection, and requested scope when resolving existing work.
-For a fresh run, follow [deterministic startup](startup.md), complete trusted auth, and then invoke inventory.
+For a fresh run, follow [deterministic startup](startup.md), complete trusted auth, and resume only the selected stages.
+Apply startup's browser-access prerequisites before selected inventory work. Continue setup-only runs with scoped final checks.
 For continuation or repair, use the supplied checkpoint or bounded local artifact metadata to identify the selected run.
 Ask the runner directly when the target is missing or several local runs match.
 Search Slack, Linear, project sources, or other chats only if the runner requests that search.
@@ -40,7 +44,11 @@ After recording the choice and resolving required inputs, execute the selected w
 
 Reuse the setup, selected connection, tenant, inventory, private evidence directory, and authorized development targets.
 A fresh complete development request includes every step below except production rollout, unless the user specifies a narrower scope.
-Continuation preserves the saved scope. Repair selects only affected stages and their required prerequisites and verification.
+Continuation preserves the saved scope unless the current request explicitly changes it.
+Apply current scope limits and action restrictions before selecting executable steps.
+Archive the earlier scope and evidence. Exclude deferred stages from this invocation with the current scope reason.
+Do not erase their unfinished work or earlier receipts. A narrower run cannot complete the earlier broader scope.
+Repair selects only affected stages and their required prerequisites and verification.
 Record an explicit scope reason for each excluded step. Missing evidence, tools, or access blocks a required step. It does not exclude it.
 An existing implementation can satisfy a step through current validation evidence. Its presence in source code alone cannot satisfy it.
 Production rollout requires authorization for its named deployment and workflows. A full development request does not select it.
@@ -87,7 +95,8 @@ This path governs live validation and stage completion. [Parallel codegen](paral
 Generate contract-ready components before their live validation prerequisites complete. Keep their parent stages unfinished until ordinary validation succeeds.
 Production rollout follows final checks when selected.
 Customer setup must complete before final checks only when selected. It can continue independently of inventory.
-For scoped runs, build final-check dependencies from selected stages and their required prerequisites.
+For scoped runs, build final-check dependencies from selected pre-rollout stages and their required prerequisites.
+Never make `final_checks` depend on itself or `production_rollout`. Selected rollout depends on completed final checks.
 Exclude unrelated customer setup without adding it as a required dependency.
 Sampling may discover API catalog and population metadata before detailed inventory. It must protect cases before business payload inspection.
 Complete normalization changes before freezing the final raw verification plan, so that validation covers the actual dump writer.
@@ -107,6 +116,8 @@ For a build or repair, bind completion to the final source and inputs recorded b
 Retain the original dispatch input map, dispatch key, attempts, and execution references in checkpoint history before rebinding the result.
 Require unique, existing, acyclic dependencies. Excluded steps cannot satisfy required dependencies without the existing stage's supported alternative evidence.
 Use the [three-worker pool](parallel-codegen.md) to dispatch ready implementation tasks without waiting for a whole batch.
+At the first inventory handoff and after each inventory update, assess discovery, case-dump, and document implementation separately.
+Record each task or its specific blocker. Evaluate the codegen queue before selecting live validation work and before reporting a stop.
 The coordinator reserves allowances and integrates results. Workers do not write shared state or execute live integration jobs.
 
 ## Resume and repair

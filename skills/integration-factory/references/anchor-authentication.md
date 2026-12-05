@@ -10,7 +10,9 @@ Do not treat a missing identity as evidence that the configured key is invalid.
 Bind the selected identity to the requested organization, login origin, and native or SSO login method.
 Reuse a matching credential-backed identity. If several identities match, ask the runner to select one.
 If enrollment needs a CRM login URL or sign-in method, ask the runner directly.
-Also ask whether the account uses MFA and which factor it uses. Ask for factor metadata, not a secret or current code.
+For new or replacement enrollment, ask whether the account uses MFA and which factor it uses.
+Ask for factor metadata, not a secret or current code.
+Reuse a valid handoff and its recorded factor details for later stages. Ask again only when authentication recovery needs missing details.
 
 ## Enroll
 
@@ -47,12 +49,16 @@ Do not request a TOTP seed for those factors. Mark manual approvals and unsuppor
 Use the candidate identity's supported fresh-authentication path before declaring unattended setup complete.
 The repository exposes `AnchorBrowserClient.reauthenticate_identity`. Retain only its nonsecret result and the expected tenant observation.
 An authenticated result or a new browser session alone does not prove a fresh login or an MFA challenge occurred.
-Confirm that Anchor performed the login and the configured MFA step without a person entering a code or approving a challenge.
-A reused valid profile, a `profile`-only method, or an unobserved MFA step leaves this proof incomplete.
+Confirm that Anchor performed a fresh login and reached the expected tenant without human authentication input.
+When the account uses MFA, also confirm that Anchor completed the configured factor without human input.
+When the operator confirms that the account does not use MFA, record the MFA outcome as not applicable. Fresh automatic login and tenant access can establish unattended password login.
+An unknown MFA state or an unobserved enabled factor leaves MFA proof incomplete.
+A reused valid profile or a `profile`-only method does not prove a fresh login.
 Setting `identity_skip_validation=false` validates the profile. It can still reuse a valid session without exercising MFA.
 Use an isolated candidate or an authorized test account to exercise reauthentication. Preserve the active connection during this test.
 Record factor type, flow reference, identity reference, fresh-login outcome, MFA outcome, and protected tenant-read result without factor values.
-If the test cannot exercise MFA, report initial sign-in separately and retain unattended MFA reauthentication as unverified.
+If the account uses MFA or its MFA state remains unknown, and the test cannot exercise it, retain unattended MFA reauthentication as unverified.
+Reuse recorded proof with a valid handoff. Repeat enrollment or reauthentication proof when authentication recovery or changed configuration requires it.
 
 ## Bind the Eve grant
 

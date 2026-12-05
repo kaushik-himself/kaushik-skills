@@ -8,7 +8,9 @@ This procedure changes implementation scheduling. Existing stages still establis
 ## Establish the shared foundation
 
 Complete setup and protected sample reservation before case exploration. Keep the complete inspection history and prior-plan exclusions.
-Create a bounded implementation brief after inventory establishes the component's required source claims.
+For source-dependent implementation, create the brief after inventory establishes that component's required source claims.
+For `self_serve_setup`, use the reviewed product enrollment contract and synthetic fixtures.
+Setup codegen does not require CRM inventory unless its task depends on unresolved CRM source behavior.
 Bind verified operations, pagination, tenant semantics, expected behavior, and explicit scope limits to retained inventory evidence.
 Return unresolved source claims to inventory. A codegen worker cannot guess an endpoint or field meaning.
 
@@ -17,10 +19,16 @@ Bind that reviewed foundation in the task's hashed `contract` artifact. Record i
 The coordinator owns shared clients, contracts, registries, lifecycle wiring, DTO changes, and generated files.
 Workers request changes to those files through their result or blocker. They do not edit them concurrently.
 
-Prefer separate tasks for discovery, case dumps with normalization, documents, and setup UI when their contracts permit that division.
-Code generation can start when its own evidence and interfaces are ready, before another stage finishes live validation.
-This overlap does not satisfy stage prerequisites or permit premature CRM reads, application writes, or verification.
-Use task dependencies for required integrated interfaces. Avoid a whole-wave barrier when unrelated work can continue.
+For a full build, record separate implementation tasks for discovery, case dumps with normalization, and document sync.
+Record setup UI separately when its contract permits independent implementation.
+For scoped work, record each selected component. Record explicit scope exclusions for omitted components.
+Record these tasks at the first inventory handoff, before dispatching the first worker.
+Use `blocked` when a task lacks evidence or a shared interface. Name the missing input and the stage that can supply it.
+Split out any part that has enough evidence to implement independently. Keep its unverified behavior outside the worker contract.
+Reassess the tasks after each inventory update and on resume. Dispatch ready peers up to the worker limit.
+Use task dependencies for required integrated interfaces only. Live validation has its own stage dependencies.
+Keep CRM reads, application writes, and verification subject to their stage prerequisites.
+A pause on live execution still permits authorized implementation with retained evidence and development fixtures.
 
 ## Record and dispatch tasks
 
@@ -55,7 +63,10 @@ Include that contract in `inputs`. Assignment changes require a revised contract
 Bind source inputs to immutable base-tree blobs or retained snapshots. Owned implementation changes are outputs, rather than input drift.
 Codegen workers have no live CRM request allowance. They do not share browser sessions, database writes, or storage jobs.
 Give workers approved development fixtures and evidence references. Keep protected verification cases outside every worker's reads.
-Workers do not spawn nested codegen workers, alter verification rules, or select independent verification samples.
+Workers do not spawn nested codegen workers or select independent verification samples.
+An explicit `repair_verifier` contract can assign an independently established reader or comparison-rule defect and its owned files.
+Preserve source evidence and original results. Require coordinator review and fresh independent verification after integration.
+Workers cannot weaken required scope or coverage, remove assertions, or change criteria merely to close a finding.
 
 Compute the dispatch input hash using the existing continuation contract's canonical hashing procedure.
 Identify a dispatch by run ID, task ID, and its pre-dispatch input hash. Preserve that identity and attempts across resumptions.
@@ -73,6 +84,7 @@ Retain original failure evidence. A worker's assertion that the code works does 
 The coordinator reads the actual result and worktree, then records `produced` or the applicable failure state.
 Release the active slot only after the coordinator reconciles the worker's terminal outcome.
 Dispatch another ready task without waiting for all peers.
+Before ending the turn, account for every selected component in the checkpoint and dispatch any work that is ready.
 
 Check every changed file against ownership. Recheck contract and relevant input hashes before accepting the patch.
 Reject out-of-scope changes and stale evidence. Route a required shared-interface change back to the coordinator's foundation work.

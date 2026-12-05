@@ -71,21 +71,25 @@ Keep application writes within the requested stages.
 
 ## Bind the inputs
 
+Reuse a valid `SetupHandoff` and its selected credential, enrolled identity grant, or application OAuth reference before starting enrollment.
 For a fresh run, follow [deterministic startup](references/startup.md) to collect CRM and organization details through the CLI.
 Ask the runner directly for missing nonsecret details. Use the resulting `startup.json` to start the selected auth setup immediately.
 The startup artifact does not establish authentication. Complete trusted auth and a protected tenant read before invoking inventory.
 For Anchor Browser, use the configured workspace to open the CRM sign-in in [Anchor's hosted browser](references/anchor-authentication.md).
-Ask whether the account has MFA and which factor it uses. Follow the Anchor reference for secure factor enrollment and reauthentication proof.
+Ask about MFA during enrollment or when authentication recovery needs missing factor metadata. Reuse recorded factor details for a valid handoff.
+Follow the Anchor reference for secure factor enrollment and reauthentication proof.
 
-Reuse the existing `SetupHandoff` and selected credential, enrolled identity, or application OAuth reference.
-Check setup's installed `--help` before using application-login options. Integrate the required setup helper when those options are absent.
+Check setup's installed `--help` before using application-login options.
+If options are absent, integrate the helper only when the request permits code changes.
+Otherwise, record setup as blocked and continue independent authorized work.
 For an existing OAuth connection, use setup's `--application-api-base` and `--auth-provider` options.
 For an application username/password connection, also pass `--auth-type USERNAME_PASSWORD`.
 For OAuth, use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
 Setup reads connection metadata only. For an Eve-managed username/password connection, use Eve's sign-in flow.
 An application handoff supplies connection metadata, not an Anchor grant.
-For browser inventory, reuse matching authorized inventory or complete Anchor enrollment and its Eve grant before starting the runtime.
-Keep inventory incomplete when neither is available. Do not send an application-only handoff to the Anchor runtime.
+Reuse matching authorized inventory when it satisfies the selected scope.
+Fresh browser inventory requires a matching Anchor identity and enabled Eve grant.
+Without those prerequisites, retain an inventory blocker. Do not send an application-only handoff to the Anchor runtime.
 If setup is missing, run `python -m scripts.integration_setup --handoff-output "$RUN_DIR/setup.json"` interactively.
 For Anchor, select the enrolled identity and its matching enabled Eve grant when building the handoff.
 Hosted enrollment alone does not create that grant. Follow the setup gap procedure in the Anchor reference if it is missing.
@@ -210,6 +214,7 @@ Use repository uploads for safe reports, receipts, and check results. Link restr
 Keep credentials, sessions, raw case values, and private captures out of uploads and the MR description.
 Local paths alone do not satisfy artifact delivery. Verify uploaded links, the remote commit, MR target, and current diff.
 
-Record the source SHA, branch, MR URL, artifact URLs, hashes, and verification limits in the existing aggregate evidence manifest.
+Reuse the aggregate evidence manifest. If none exists, create a private JSON manifest outside Git.
+Record the source SHA, branch, MR URL, artifact URLs, hashes, and verification limits in that manifest.
 Retain its location in the final handoff so a later workflow can find publication evidence.
 Include the MR URL and verification limits in the final handoff. Publication does not complete verification or authorize merging or deployment.

@@ -42,6 +42,8 @@ Unsupported source formats require an attested extraction path. Derived JSON can
 7. Validate repairs on known regression cases. Then follow the independent verification procedure below.
 
 The `rerun_verification` action owns successor-plan initialization, fresh execution, and verification after its repair and sampling dependencies complete.
+Nested repair stages return their ordinary validation receipts without starting independent verification.
+Apply this dispatch boundary when a stage reference directs verification after implementation.
 
 Dispatch each ready action within the current request. A missing prerequisite blocks dependent actions, not unrelated offline work.
 Require unique action IDs and existing, acyclic dependencies.

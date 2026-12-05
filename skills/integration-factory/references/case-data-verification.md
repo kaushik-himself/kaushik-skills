@@ -157,6 +157,8 @@ For numbered groups, declare `request_page_index_pointer` and `request_page_size
 Query page values use canonical decimal strings. JSON body page values use integers.
 The verifier groups the complete request after removing only these two page fields. It preserves all parent IDs and other filters.
 Declare `group_parent` to bind grouped membership to independently captured parent records.
+Use a wildcard `records_pointer` when parent records span response pages. Include every independently captured parent response body.
+Issue one child request per distinct bound parent value, even when several records share that value.
 Set its `parent_operation_id`, packet `records_pointer`, and per-record `identity_pointer` from that complete parent read.
 Use `request_pointer` and `request_template` to derive each expected request value from the parent ID.
 For example, `/path` with `/parents/{id}/notes` requires one complete request group for every captured parent.
