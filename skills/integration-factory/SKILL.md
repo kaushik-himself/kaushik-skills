@@ -5,7 +5,7 @@ description: Run the Butler CRM integration workflow. Start fresh, continue an e
 
 # Integration factory
 
-For **Fix existing** code changes, follow [publish the fix](#publish-the-fix) before the final handoff.
+For code changes in an executed repair workflow, follow [publish the fix](#publish-the-fix) before the final handoff.
 
 Run [the workflow coordinator](references/full-workflow.md) by default, including its verifier and repair loop.
 Use [three parallel codegen workers](references/parallel-codegen.md) for independent implementation tasks in isolated worktrees.
@@ -37,7 +37,7 @@ Use these references when the coordinator dispatches a stage.
 An explicitly limited request uses a scoped workflow with the stage's required prerequisites and verification.
 Do not expand it to unrelated stages.
 
-- **Fix an existing connector:** diagnose the requested defect, repair it through the applicable build stage, validate it, and follow [publication](#publish-the-fix).
+- **Fix existing:** diagnose the requested defect, repair it through the applicable build stage, validate it, and follow [publication](#publish-the-fix).
 
 - **Customer self-serve setup:** follow [self-serve setup](references/self-serve-setup.md) to build the firm-admin connection flow. This stage can run before CRM inventory.
 - **Discovery:** follow the sections below. Discover open, nonarchived, nondeleted identities into the selected local organization as inactive matters.
@@ -83,8 +83,9 @@ Follow the Anchor reference for secure factor enrollment and reauthentication pr
 Check setup's installed `--help` before using application-login options.
 If options are absent, integrate the helper only when the request permits code changes.
 Otherwise, record setup as blocked and continue independent authorized work.
-For an existing application connection, run setup with `--unattended --credential-source existing`.
+For an existing application connection without a reusable handoff, run setup with `--unattended --credential-source existing`.
 Supply `--provider`, `--organization-id`, `--application-api-base`, and `--auth-provider` for that selected connection.
+Pass `--handoff-output "$RUN_DIR/setup.json"` with a new absolute private path outside Git. Retain its path and exact hash.
 For OAuth, use `--auth-type OAUTH`. Use `--auth-type USERNAME_PASSWORD` for an application username/password connection.
 For OAuth, use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
 Setup reads connection metadata only. For an Eve-managed username/password connection, use Eve's sign-in flow.
@@ -203,7 +204,7 @@ Production rollout remains a separate authorized stage.
 
 ## Publish the fix
 
-For an executed **Fix existing** workflow that changes code, commit the scoped repair, push its branch, and open or update an MR.
+For an executed repair workflow that changes code, commit the scoped repair, push its branch, and open or update an MR.
 Complete required repository checks before pushing. Follow repository branch, commit, target, and MR conventions.
 Exclude unrelated changes and local validation helpers. Preserve the original validation revision when moving a fix to another base.
 Run relevant checks on the published revision. Do not transfer live-validation claims to changed inputs without the required validation.

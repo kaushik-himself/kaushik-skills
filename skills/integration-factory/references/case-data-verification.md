@@ -128,6 +128,12 @@ Label comparisons of saved cases after a mapping change as retrospective replays
 
 ## Execute and compare
 
+Apply the request's write permissions before dispatching setup, staging, activation, or resync.
+An audit alone does not authorize application writes. Use read-only evidence collection and retained artifacts within its requested scope.
+Run ordinary development jobs only when the current request explicitly authorizes those writes.
+Otherwise, retain fresh native verification as blocked and report any saved-evidence comparison as a retrospective replay.
+Do not silently substitute another credential or weaken freshness requirements.
+
 Use the normal activation or raw-data resync entry point for each selected existing local matter.
 Observe fresh completed `RAW_CASE_DATA_SYNC` jobs and read back the attached storage objects.
 Preserve existing activation metadata and the last verified dump when a fetch fails.

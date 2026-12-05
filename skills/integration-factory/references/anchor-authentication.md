@@ -34,8 +34,10 @@ Do not replace the product form with hosted enrollment or an operator Live View 
 
 Use the factor supported by the account and the selected Anchor application auth flow.
 TOTP, email codes, SMS, push approval, and passkeys need different enrollment and recovery paths.
-For TOTP, select a verified preset flow with `username_password` and `authenticator` methods. Pass its ID as `authOptionId`.
-The repository's `AnchorBrowserClient.create_identity` accepts `totp_secret` and `auth_option_id` for this credential-backed path.
+For TOTP, use the selected application's supported credential-backed enrollment mechanism.
+The native Filevine self-serve path supplies `totp_secret` without a preset. Preserve that path.
+If the application requires a preset flow, verify its `username_password` and `authenticator` methods. Pass its ID as `authOptionId`.
+The repository's `AnchorBrowserClient.create_identity` accepts `totp_secret` with an optional `auth_option_id`.
 Have the existing trusted credential component supply the seed through its protected secret input or approved secret store, directly to Anchor.
 Do not put the seed in tool arguments, command-line flags, shell history, chat, logs, screenshots, artifacts, or Eve grant metadata.
 Anchor's public CLI advertises `--authenticator-secret`. That does not make a seed-bearing command safe for this workflow.

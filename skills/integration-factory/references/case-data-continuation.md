@@ -49,7 +49,8 @@ Dispatch each ready action within the current request. A missing prerequisite bl
 Require unique action IDs and existing, acyclic dependencies.
 Use `evidence-name` for whole artifacts and `evidence-name#/json/pointer` for specific claims in the bound `evidence` artifacts.
 Use the same provider, organization, tenant, credential selection, and authorized raw-case scope throughout.
-A setup failure can leave `binding.handoff` null while a `setup` / `restore_prerequisite` action remains unresolved.
+A setup failure can leave provider, organization, and handoff null while a `setup` / `restore_prerequisite` action remains unresolved.
+Retain unknown selections as null. Resolve them before dependent live work. Never invent targets to save the failure.
 Retain the setup error and selected non-secret targets. Bind the real handoff before dependent live actions or a verified result.
 Reuse activation and resync validation. Do not introduce another fetch, upload, or attachment transaction.
 Keep documents, structured CRM projection, nightly jobs, backfills, production writes, and publication outside this loop.

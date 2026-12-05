@@ -59,6 +59,9 @@ Read the startup artifact and continue with the selected auth method without ano
 - **Anchor:** follow [hosted CRM sign-in](anchor-authentication.md) in the configured workspace. Reuse the selected matching identity or enroll it there.
 - **Application:** reuse the selected Eve connection or open Eve's ordinary sign-in flow. Keep credential entry and MFA in that flow.
 - **Stored login:** use the existing `integration_setup` credential selection and hidden terminal prompts. Keep credential values inside that trusted component.
+  For the first login on a provisioned local target, pass `--credential-source new --organization-id "$ORG_ID"` and the selected provider.
+  This requires setup support for local organization selection without a credential catalog entry.
+  If that helper capability is absent, retain a setup dependency blocker. Do not select another organization or duplicate its credentials.
 
 The existing new stored-login prompts support Microsoft SSO with password and TOTP. Use the appropriate hosted or application flow for other login methods.
 
