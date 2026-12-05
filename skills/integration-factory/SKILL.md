@@ -158,13 +158,17 @@ Exclude unrelated changes and local validation helpers. Preserve the original va
 Run relevant checks on the published revision. Do not transfer live-validation claims to changed inputs without the required validation.
 
 Publish a draft MR when required verification remains incomplete. State the blocker and next action in its description.
-An unresolved verification step does not prevent publishing a checked repair for review. Keep its checkpoint and findings unfinished.
-Audit-only runs do not publish repairs. A run with no code change records that it needs no fix commit or MR.
+An unresolved verification step does not prevent publishing a checked repair for review. Keep its verification evidence and findings unfinished.
+A request limited to an audit or review does not change code or publish repairs. A run with no code change records that it needs no fix commit or MR.
 
-Attach the verification report and key supporting artifacts to the MR, including screenshots when they explain the observed result.
+Attach the verification report when one exists, plus key supporting artifacts and screenshots that explain the result.
+If verification cannot start or produce a report, attach its preflight failure, retained checks, blocker, and exact next action.
+Record the missing report explicitly. Its absence does not prevent draft publication or establish verification success.
 Use repository uploads for safe reports, receipts, and check results. Link restricted evidence through the existing access-controlled manifest.
 Keep credentials, sessions, raw case values, and private captures out of uploads and the MR description.
 Local paths alone do not satisfy artifact delivery. Verify uploaded links, the remote commit, MR target, and current diff.
 
-Record the source SHA, branch, MR URL, artifact URLs, and hashes in a publication receipt referenced by the workflow checkpoint.
+Reuse the aggregate evidence manifest. If none exists, create a private JSON manifest outside Git.
+Record the source SHA, branch, MR URL, artifact URLs, hashes, and verification limits in that manifest.
+Retain its location in the final handoff so a later workflow can find publication evidence.
 Include the MR URL and verification limits in the final handoff. Publication does not complete verification or authorize merging or deployment.
