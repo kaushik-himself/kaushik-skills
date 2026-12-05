@@ -9,7 +9,8 @@ Continue from metadata collection to trusted auth, then the selected stages. Lea
 ## Collect nonsecret details
 
 Collect the CRM provider and login URL, Eve organization UUID and name, and auth method.
-Use the existing provider identifier when known. The CLI resolves configured CRM display names to their provider identifiers.
+Use `--provider` for CRM names or configured identifiers. Known names resolve without case sensitivity.
+Use `--provider-identifier` for an exact key, including keys that match a CRM display name. Existing handoff keys remain unchanged.
 Choose `anchor`, `application`, or `stored_login` for the existing trusted auth component.
 Reuse supplied values. The CLI can collect missing nonsecret fields from the runner in an interactive terminal.
 When the runner cannot use that terminal, ask for the missing fields together and pass the answers as flags.
