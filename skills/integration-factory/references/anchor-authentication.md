@@ -5,7 +5,10 @@ Check the configured key before asking the runner to set up workspace access.
 Use the repository client in `integrations/anchor_browser/client.py` for the workspace check.
 For a selected identity, call `AnchorBrowserClient.get_identity` with the configured key through trusted runtime code.
 A rejected key leaves workspace access unverified.
-Without an existing identity, use the supported enrollment result to verify workspace access.
+After enrollment, read the returned identity metadata with the inventory runtime's configured key.
+A CLI enrollment result alone does not establish that the identity belongs to that workspace.
+Use the same workspace for enrollment, identity metadata, and the enabled Eve grant.
+This metadata check does not open a CRM session or test login.
 Do not treat a missing identity as evidence that the configured key is invalid.
 Bind the selected identity to the requested organization, login origin, and native or SSO login method.
 Reuse a matching credential-backed identity when its configuration matches the request.
