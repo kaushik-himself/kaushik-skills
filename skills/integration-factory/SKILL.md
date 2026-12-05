@@ -152,7 +152,7 @@ Production rollout remains a separate authorized stage.
 
 ## Publish the fix
 
-For an executed **Fix existing** workflow that changes code, commit the scoped repair, push its branch, and open or update an MR.
+For an executed repair workflow that changes code, commit the scoped repair, push its branch, and open or update an MR.
 Complete required repository checks before pushing. Follow repository branch, commit, target, and MR conventions.
 Exclude unrelated changes and local validation helpers. Preserve the original validation revision when moving a fix to another base.
 Run relevant checks on the published revision. Do not transfer live-validation claims to changed inputs without the required validation.
