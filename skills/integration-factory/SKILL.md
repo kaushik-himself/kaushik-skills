@@ -162,7 +162,8 @@ An unresolved verification step does not prevent publishing a checked repair for
 A request limited to an audit or review does not change code or publish repairs. A run with no code change records that it needs no fix commit or MR.
 
 Attach the verification report when one exists, plus key supporting artifacts and screenshots that explain the result.
-If verification cannot start or produce a report, attach its preflight failure, retained checks, blocker, and exact next action.
+If no report exists, attach the observed failure, available verification results, retained checks, blocker, and exact next action.
+Identify its actual phase: setup, preflight, execution, validation, or report generation. Do not invent a failure in another phase.
 Record the missing report explicitly. Its absence does not prevent draft publication or establish verification success.
 Use repository uploads for safe reports, receipts, and check results. Link restricted evidence through the existing access-controlled manifest.
 Keep credentials, sessions, raw case values, and private captures out of uploads and the MR description.
