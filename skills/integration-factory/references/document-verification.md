@@ -56,6 +56,8 @@ Preserve an explicit empty binary selection. Do not interpret it as a request to
 
 Set file-count, byte, request, and time limits before transfers.
 Carry forward the factory's consumed request and time budgets.
+Pass `--remaining-binary-bytes` to guarded original snapshots after subtracting independent downloads and previous readbacks.
+Retain budget-limited selected IDs as unverified. Do not replace them with cheaper files.
 Stop before exceeding a transfer limit and leave the affected selected files unverified.
 An exhausted budget does not make a source file absent or prove its bytes.
 

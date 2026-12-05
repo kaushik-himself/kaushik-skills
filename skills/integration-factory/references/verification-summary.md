@@ -62,7 +62,8 @@ Reused cases provide regression evidence. A new seed does not make previously in
 ## Verification summary
 
 Use a compact **Check**, **Scope**, and **Result** table.
-Report completed resyncs, reconciled file identities, sampled original-byte checks, and rerun observations where available.
+Report completed resyncs, compared cases, and populated resource records for raw-data verification.
+For document verification, report reconciled file identities, sampled original-byte checks, and available rerun observations.
 Attach each number to its population. Keep complete file-list reconciliation separate from sampled byte integrity.
 Do not treat unchecked originals outside a standard byte sample as a new defect.
 Do not present sample percentages as provider-wide completeness.
