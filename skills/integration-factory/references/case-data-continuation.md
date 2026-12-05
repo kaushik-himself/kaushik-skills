@@ -18,7 +18,7 @@ Diagnostic code audits can justify repair while formal verification remains inco
 | Evidence or unresolved work | Existing stage and action | Required result |
 | --- | --- | --- |
 | Unknown operation, field, relationship, pagination, or required source coverage | `crm_inventory` / `investigate_source` | Resolve the exact claim through `crm-api-inventory`, using the same setup and retained evidence. |
-| Established fetch, assembly, or serialization defect | `activation` / `repair_connector` | Follow [activation](activation.md), including its standalone resync branch when no discovery receipt exists. Retain the required data through ordinary case-dump paths. |
+| Established fetch, assembly, or serialization defect | `activation` / `repair_connector` | Follow [activation](activation.md), including direct resync for active targets or missing discovery receipts. Retain the required data through ordinary case-dump paths. |
 | Executed connector output differs from committed attached readback | `activation` / `repair_persistence` | Repair the existing storage or attachment path and validate fresh readback. |
 | Independently established reader, extraction, or comparison-rule defect | `case_data_verification` / `repair_verifier` | Correct the tooling against independent source evidence, preserving original bytes and provenance. |
 | Fresh verification after repair, source changes, or transient execution failure | `case_data_verification` / `rerun_verification` | Use a successor plan after input changes. Resume the saved selection for unchanged-input retries. |
@@ -44,6 +44,7 @@ Unsupported source formats require an attested extraction path. Derived JSON can
 The `rerun_verification` action owns successor-plan initialization, fresh execution, and verification after its repair and sampling dependencies complete.
 Nested repair stages return their ordinary validation receipts without starting independent verification.
 Apply this dispatch boundary when a stage reference directs verification after implementation.
+Without an outer continuation caller, the top-level repair retains responsibility for fresh independent verification after regression validation.
 
 Dispatch each ready action within the current request. A missing prerequisite blocks dependent actions, not unrelated offline work.
 Require unique action IDs and existing, acyclic dependencies.
