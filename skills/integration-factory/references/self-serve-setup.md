@@ -58,6 +58,10 @@ For background setup, verify that the route returns after enrollment and dispatc
 setup UI distinguishes configuration acceptance from background job completion. Preserve normal
 worker authentication and discovery behavior. Keep terminal vendor diagnostics safe.
 
+Fixtures establish configured contract coverage. They do not establish successful live enrollment or reconnect.
+Without direct retained evidence, mark these live behaviors **NOT TESTED**: form sign-in, browser field fill with spaces and special characters, and wrong-tenant reconnect.
+Carry these limits into final checks and the summary. They do not block configuration-only completion.
+
 Do not run a fresh login, reauthenticate an identity, or read a protected endpoint solely to prove login.
 Do not require an MFA challenge or native-tenant proof for the factory setup handoff.
 Record the configured enrollment mode and saved Eve organization link from metadata.

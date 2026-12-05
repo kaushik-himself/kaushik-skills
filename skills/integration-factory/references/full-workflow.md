@@ -195,5 +195,7 @@ A selected production step also needs its rollout evidence. Excluded production 
 Never complete from a routing check, enqueued job, code patch, historical replay, regression-only result, or raw-case pass alone.
 Schema validation checks structure. The coordinator still checks dependency semantics, actual hashes, authorization, and evidence truth.
 Use the standard verification summary with separate raw-data, projection, document, nightly, and rollout results where selected.
+For self-serve setup, carry fixture coverage and untested live behaviors into the final summary.
+Do not describe fixture-backed configuration coverage as successful live enrollment or reconnect.
 Attach the workflow checkpoint, latest continuation, source revision, stage evidence, measured usage, and precise remaining limits.
 Keep document completion limited to confirmed downloads and original-byte checks. Do not wait for preprocessing or indexing.
