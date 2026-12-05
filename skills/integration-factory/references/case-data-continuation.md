@@ -3,7 +3,7 @@
 Use this loop after raw-case verification or a preflight failure prevents a report.
 The factory agent dispatches existing stages without a background runner or separate connector executor.
 For raw-case verification, build-and-verify, or repair requests, execute authorized actions. Do not stop after writing a repair plan.
-For an audit-only request, return the plan without editing connector code or starting repair jobs.
+For an audit-only request, execute authorized read-only evidence collection and verification. Do not edit code or start repair jobs.
 Use `routing_check` only for offline skill evaluation. It does not execute stages or establish integration readiness.
 
 ## Retain and route
@@ -47,15 +47,21 @@ Dispatch each ready action within the current request. A missing prerequisite bl
 Require unique action IDs and existing, acyclic dependencies.
 Use `evidence-name` for whole artifacts and `evidence-name#/json/pointer` for specific claims in the bound `evidence` artifacts.
 Use the same provider, organization, tenant, credential selection, and authorized raw-case scope throughout.
+A setup failure can leave `binding.handoff` null while a `setup` / `restore_prerequisite` action remains unresolved.
+Retain the setup error and selected non-secret targets. Bind the real handoff before dependent live actions or a verified result.
 Reuse activation and resync validation. Do not introduce another fetch, upload, or attachment transaction.
 Keep documents, structured CRM projection, nightly jobs, backfills, production writes, and publication outside this loop.
 
 Use stable action IDs for the same problem across rounds.
-Compute `input_sha256` from the sorted JSON map of actual artifact names and hashes supplied to that action.
+Compute `input_sha256` from the sorted JSON map of immutable evidence artifacts supplied to that action.
+Exclude mutable continuation state, counters, status, and receipts from this map.
+Freeze an immutable task-input artifact when an action needs selected continuation fields.
 Serialize that map as UTF-8 JSON with sorted keys, compact separators, and no trailing newline before hashing.
 Derive the dispatch key from the action ID, stage, action, and `input_sha256`.
 Before dispatch, check retained continuations and receipts for that key. Reuse completed stage work when its evidence remains valid.
-Increment `attempts` before dispatch. Preserve the counter when resuming the same dispatch key.
+Count `attempts` per dispatch key, including its one permitted transient retry.
+Increment before dispatch. Preserve the counter when resuming the same key.
+Start a new counter when changed evidence creates a new key. Retain earlier counters and receipts in predecessor continuations.
 If dispatch has an unknown outcome, reconcile the ordinary job and run references before retrying a write.
 A stage receipt completes that action's execution. New verification evidence must close the original finding.
 Neither a patch, test result, report wording change, nor a stage's claim of success closes it alone.
@@ -64,12 +70,17 @@ Neither a patch, test result, report wording change, nor a stage's claim of succ
 
 Add cases examined during diagnosis, inventory follow-up, implementation, and regression checks to the complete inspection history.
 Pass current complete inspection ledgers through repeated `--inspection-ledger` arguments to `case-data reserve`.
-Include newly inspected repair and regression cases. Retain those cases in the development-case list supplied to `case-data init`.
+Include newly inspected repair and regression cases.
+Copy every excluded case ID from all inspection ledgers into the development-case list supplied to `case-data init`.
+Keep this list complete even when an ID is absent from inventory or previous plans.
 Reservation does not accept `--development-cases`. Supplying that list only at initialization can leave the reservation contaminated.
 Pass the reserved IDs to every inventory session and direct reader. Keep the reservation outside repair and regression reads.
 When frozen code, configuration, inventory, reader, population, or rules change, create a successor plan and independent sample.
 Supply every earlier plan through repeated `--previous` arguments. Preserve all earlier inspection and development exclusions.
 Use `case-data reserve`, `case-data init`, and `case-data verify` from the existing factory README.
+Keep the default inventory pool while inventory work remains.
+After inventory is complete, a successor reservation can use `--inventory-minimum 0 --inventory-complete`.
+Supply the complete inspection history before using zero. Never use zero to permit untracked inventory reads.
 Freeze revised inputs before reading the successor sample. Bracket ordinary dev jobs with independent source reads and committed dump readback.
 Label known-case checks as regression evidence and saved-evidence comparisons as retrospective replays.
 Neither replaces fresh independent verification of changed inputs.

@@ -13,19 +13,22 @@ The coordinator alone writes shared workflow state and integrates worker results
 
 ## Choose the workflow
 
-At the start of an integration run, ask the runner:
+For a request limited to credentials or connection setup, go directly to [setup](#bind-the-inputs).
+At the start of a broader integration run, ask the runner immediately:
 
 > Do you want to start fresh, continue an existing integration, or fix an existing integration?
 
 Present three choices: **Start fresh**, **Continue existing**, and **Fix existing**.
 Use the available user-input tool, or ask in chat. Wait for the choice before dispatching stages or reading CRM case details.
 If the current request already explicitly supplies a choice, use that answer without asking again.
+Do not search Slack, Linear, project sources, or other chats for startup details unless the runner requests that search.
 Do not repeat the question during stage handoffs, automatic repairs, or an ongoing run.
 Then follow [the selected workflow](references/full-workflow.md#start-the-selected-workflow), resolve its integration and artifacts, and execute it.
 Ask only for selections or inputs that the request and available context do not establish.
 
 Locate the Butler checkout from task context.
-Read `src/document_extractor/analysis/integration_factory/README.md` there for helper commands and artifact contracts.
+When dispatching a stage, read `src/document_extractor/analysis/integration_factory/README.md` for its commands and contracts.
+Do not scan later-stage helpers before setup.
 Read applicable `AGENTS.md` files before changing code.
 
 ## Stage references
@@ -33,6 +36,8 @@ Read applicable `AGENTS.md` files before changing code.
 Use these references when the coordinator dispatches a stage.
 An explicitly limited request uses a scoped workflow with the stage's required prerequisites and verification.
 Do not expand it to unrelated stages.
+
+- **Fix an existing connector:** diagnose the requested defect, repair it through the applicable build stage, validate it, and follow [publication](#publish-the-fix).
 
 - **Customer self-serve setup:** follow [self-serve setup](references/self-serve-setup.md) to build the firm-admin connection flow. This stage can run before CRM inventory.
 - **Discovery:** follow the sections below. Discover open, nonarchived, nondeleted identities into the selected local organization as inactive matters.
@@ -53,7 +58,7 @@ Use metadata counts and presence flags to include different case types, populate
 Pass the reservation to inventory and verification. Keep reserved cases outside all inventory, debugging, and implementation reads.
 After building or changing a case-dump connector, continue through independent [case-data verification](references/case-data-verification.md) after normal development validation.
 For raw-case verification, build-and-verify, or repair requests, invoke existing stages until verification passes or a continuation stop applies.
-An audit-only request reports the continuation without making repairs. Keep the verifier's evidence independent from connector changes.
+An audit-only request executes authorized verification and reports the continuation without making repairs. Keep the verifier's evidence independent from connector changes.
 After building or changing document sync, continue through independent [document verification](references/document-verification.md) after normal development validation.
 Document verification ends after confirmed downloads and committed-original byte checks. Preprocessing and indexing remain outside its scope.
 Use the [verification summary format](references/verification-summary.md) for verification completion reports.
@@ -66,16 +71,27 @@ Keep application writes within the requested stages.
 
 ## Bind the inputs
 
+For a fresh run, follow [deterministic startup](references/startup.md) to collect CRM and organization details through the CLI.
+Ask the runner directly for missing nonsecret details. Use the resulting `startup.json` to start the selected auth setup immediately.
+The startup artifact does not establish authentication. Complete trusted auth and a protected tenant read before invoking inventory.
+For Anchor Browser, use the configured workspace to open the CRM sign-in in [Anchor's hosted browser](references/anchor-authentication.md).
+Ask whether the account has MFA and which factor it uses. Follow the Anchor reference for secure factor enrollment and reauthentication proof.
+
 Reuse the existing `SetupHandoff` and selected credential, enrolled identity, or application OAuth reference.
+Check setup's installed `--help` before using application-login options. Integrate the required setup helper when those options are absent.
 For an existing OAuth connection, use setup's `--application-api-base` and `--auth-provider` options.
 For an application username/password connection, also pass `--auth-type USERNAME_PASSWORD`.
 For OAuth, use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
-Setup reads connection metadata only. Use the application's ordinary auth component for username/password credentials.
+Setup reads connection metadata only. For an Eve-managed username/password connection, use Eve's sign-in flow.
+An application handoff supplies connection metadata, not an Anchor grant.
+For browser inventory, reuse matching authorized inventory or complete Anchor enrollment and its Eve grant before starting the runtime.
+Keep inventory incomplete when neither is available. Do not send an application-only handoff to the Anchor runtime.
 If setup is missing, run `python -m scripts.integration_setup --handoff-output "$RUN_DIR/setup.json"` interactively.
+For Anchor, select the enrolled identity and its matching enabled Eve grant when building the handoff.
+Hosted enrollment alone does not create that grant. Follow the setup gap procedure in the Anchor reference if it is missing.
 Use its organization, provider, scope, account, region, and explicit credential selection.
 Several credentials or grants require an explicit operator choice.
 Keep credentials and reusable sessions inside the existing trusted login component.
-For Anchor, follow [automatic sign-in setup](references/anchor-authentication.md).
 Confirm access to the expected CRM tenant and account coverage through protected reads.
 
 Use the retained `inventory.json`, review, sample manifest, and evidence from the same setup.
@@ -186,13 +202,14 @@ Exclude unrelated changes and local validation helpers. Preserve the original va
 Run relevant checks on the published revision. Do not transfer live-validation claims to changed inputs without the required validation.
 
 Publish a draft MR when required verification remains incomplete. State the blocker and next action in its description.
-An unresolved verification step does not prevent publishing a checked repair for review. Keep its checkpoint and findings unfinished.
-Audit-only runs do not publish repairs. A run with no code change records that it needs no fix commit or MR.
+An unresolved verification step does not prevent publishing a checked repair for review. Keep its verification evidence and findings unfinished.
+A request limited to an audit or review does not change code or publish repairs. A run with no code change records that it needs no fix commit or MR.
 
 Attach the verification report and key supporting artifacts to the MR, including screenshots when they explain the observed result.
 Use repository uploads for safe reports, receipts, and check results. Link restricted evidence through the existing access-controlled manifest.
 Keep credentials, sessions, raw case values, and private captures out of uploads and the MR description.
 Local paths alone do not satisfy artifact delivery. Verify uploaded links, the remote commit, MR target, and current diff.
 
-Record the source SHA, branch, MR URL, artifact URLs, and hashes in a publication receipt referenced by the workflow checkpoint.
+Record the source SHA, branch, MR URL, artifact URLs, hashes, and verification limits in the existing aggregate evidence manifest.
+Retain its location in the final handoff so a later workflow can find publication evidence.
 Include the MR URL and verification limits in the final handoff. Publication does not complete verification or authorize merging or deployment.

@@ -26,7 +26,7 @@
       "required": ["status", "stage", "depends_on", "base_revision", "contract", "inputs", "input_sha256", "owned_paths", "worktree", "branch", "execution_ref", "attempts", "seconds_reserved", "result", "result_revision", "integration", "integrated_revision", "reason"],
       "properties": {
         "status": {"enum": ["pending", "running", "produced", "integrating", "integrated", "blocked", "failed", "stale", "excluded"]},
-        "stage": {"enum": ["self_serve_setup", "discovery", "activation", "normalization", "documents", "nightly_sync"]},
+        "stage": {"enum": ["self_serve_setup", "discovery", "activation", "normalization", "case_data_verification", "documents", "nightly_sync"]},
         "depends_on": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
         "base_revision": {"$ref": "#/definitions/optional_revision"},
         "contract": {"$ref": "#/definitions/optional_artifact"},

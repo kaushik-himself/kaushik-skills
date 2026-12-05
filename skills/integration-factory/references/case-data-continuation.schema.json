@@ -18,7 +18,7 @@
       "properties": {
         "provider": {"type": "string", "minLength": 1},
         "organization_id": {"type": "string", "minLength": 1},
-        "handoff": {"$ref": "#/definitions/artifact"},
+        "handoff": {"$ref": "#/definitions/optional_artifact"},
         "tenant_evidence": {"$ref": "#/definitions/optional_artifact"}
       }
     },
@@ -32,7 +32,7 @@
       "required": ["requests_remaining", "seconds_remaining", "historical_usage_complete"],
       "properties": {
         "requests_remaining": {"type": ["integer", "null"], "minimum": 0},
-        "seconds_remaining": {"type": ["integer", "null"], "minimum": 0},
+        "seconds_remaining": {"type": ["number", "null"], "minimum": 0},
         "historical_usage_complete": {"type": "boolean"}
       }
     },
@@ -50,6 +50,10 @@
     "actions": {"type": "array", "items": {"$ref": "#/definitions/action"}}
   },
   "allOf": [
+    {"if": {"properties": {"binding": {"properties": {"handoff": {"type": "null"}}}}}, "then": {"properties": {
+      "status": {"not": {"const": "verified"}},
+      "actions": {"contains": {"properties": {"stage": {"const": "setup"}, "action": {"const": "restore_prerequisite"}, "status": {"enum": ["pending", "running", "blocked", "failed"]}}}}
+    }}},
     {"if": {"properties": {"mode": {"const": "routing_check"}}}, "then": {"properties": {
       "status": {"not": {"const": "verified"}},
       "actions": {"items": {"properties": {"status": {"enum": ["pending", "blocked"]}, "attempts": {"const": 0}, "receipt": {"type": "null"}}}}
@@ -58,7 +62,7 @@
     {"if": {"properties": {"status": {"enum": ["needs_input", "incomplete"]}}}, "then": {"properties": {"actions": {"items": {"properties": {"status": {"enum": ["blocked", "completed", "failed"]}}}}}}},
     {"if": {"properties": {"status": {"const": "verified"}}}, "then": {
       "properties": {"verification": {"$ref": "#/definitions/artifact"},
-        "binding": {"properties": {"tenant_evidence": {"$ref": "#/definitions/artifact"}}},
+        "binding": {"properties": {"handoff": {"$ref": "#/definitions/artifact"}, "tenant_evidence": {"$ref": "#/definitions/artifact"}}},
         "sampling": {"properties": {"inspection_history_complete": {"const": true}, "inspection_ledger": {"$ref": "#/definitions/artifact"}, "reservation": {"$ref": "#/definitions/artifact"}}},
         "actions": {"items": {"properties": {"status": {"const": "completed"}, "receipt": {"$ref": "#/definitions/artifact"}}}}}
     }}

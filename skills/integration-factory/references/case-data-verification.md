@@ -141,15 +141,26 @@ Retain original response bytes, pagination evidence, observation times, actual e
 Use `operation_sources` to bind original response bodies to inventory operations.
 Bind each field disposition to a source selector that reaches the field.
 Retain each original response body separately and supply its page evidence in `before_reads` and `after_reads`.
+For native HTML, use the README's frozen `PaginationRule.html_reader` contract and include its pure module in `--reference-source`.
+Retain original HTML bytes. The verifier replays the bound reader and strictly checks the derived `body` before pagination and comparison.
+Declare the reader output pointers in `html_reader.derived_field_pointers` and disposition them in `field_coverage`.
+Freeze each sibling Python helper through `--reference-source`. Keep native HTML inventory evidence unchanged.
 Use observed pagination semantics to choose single-response, cursor, or reported-total verification.
 Use `numbered` for an attested page-index listing. Freeze its first index and retain each request's index and page size.
-The numbered mode requires a final successful empty page. It does not change other pagination modes.
+For every numbered rule, declare `request_page_index_pointer` and `request_page_size_pointer` within `/query` or `/body`.
+Retain the complete request in both the source packet and `ResponsePage.request`. The verifier binds both page values to it.
+The numbered mode requires a final successful empty page. With `total_pointer`, every page must report the same matching total.
 For repeated child requests, opt into `grouped_requests` with single-response or numbered pagination.
 Retain each sanitized request's method, relative path, query, and body in `ResponsePage.request` and the source response packet's `request`.
 These representations must match. Keep credentials and authentication headers outside request evidence.
 For numbered groups, declare `request_page_index_pointer` and `request_page_size_pointer` within `/query` or `/body`.
 Query page values use canonical decimal strings. JSON body page values use integers.
 The verifier groups the complete request after removing only these two page fields. It preserves all parent IDs and other filters.
+Declare `group_parent` to bind grouped membership to independently captured parent records.
+Set its `parent_operation_id`, packet `records_pointer`, and per-record `identity_pointer` from that complete parent read.
+Use `request_pointer` and `request_template` to derive each expected request value from the parent ID.
+For example, `/path` with `/parents/{id}/notes` requires one complete request group for every captured parent.
+Missing membership evidence or a missing parent group leaves verification incomplete.
 Each group retains its own complete pagination chain. Single-response groups retain every request field.
 Do not choose single-response verification merely because the capture contains one page.
 Include every expected case-data section in the frozen comparison rules.
@@ -195,3 +206,11 @@ Successful helper checks do not establish undiscovered provider surfaces or conf
 Retain the verifier's findings and frozen evidence before any repair.
 Continue through [raw-case continuation](case-data-continuation.md) for outstanding findings, coverage limits, or preflight failures.
 The factory invokes authorized repair stages. The verifier itself does not change connector code or publish MRs.
+
+### Compare declared datetime fields
+
+Use `datetime_fields` only when source and stored schema evidence establish that a field represents a timestamp.
+Each `DatetimeFieldRule` declares `source_pointer`, `source_schema_reference`, and `dump_schema_reference`.
+Equivalent offsets compare as the same instant. Naive timestamps require `allow_naive`. Nulls require `allow_null`.
+A valid timestamp paired with an allowed null is a confirmed mismatch. Invalid or disallowed values remain unverified.
+An empty-value omission policy cannot bypass a nonnullable datetime rule. Keep undeclared fields under strict comparison.

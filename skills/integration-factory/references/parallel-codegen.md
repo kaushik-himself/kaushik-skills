@@ -42,7 +42,9 @@ Each stable task ID records:
 Validate unique, existing, acyclic task dependencies before dispatch. Require successful integration of each prerequisite result.
 Resolve owned paths against the repository. Reject overlapping ownership, shared generated files, path traversal, and symlink escapes.
 Create each worker's isolated git worktree and branch from the recorded foundation and required integrated dependencies.
-Record the worktree before launch. Use the agent tool's worktree isolation option when available, and verify the returned checkout.
+Create the checkout with `git worktree add` at the recorded path and base revision. Launch the worker in that checkout.
+Use agent-managed isolation only when the tool can honor the exact recorded path and base.
+Verify the returned checkout, branch, and HEAD before editing. Never create an unrecorded second worktree.
 
 Reserve a bounded duration for each dispatch from the shared remaining allowance before allocating another worker.
 Do not grant every worker the full remaining budget. Reconcile actual usage once and release unused reservations after a terminal result.

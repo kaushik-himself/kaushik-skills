@@ -4,7 +4,7 @@ Use this coordinator by default for integration runs, including new builds, cont
 Follow [the runner intake](../SKILL.md#choose-the-workflow) before dispatch. An explicit choice in the current request satisfies that intake.
 The factory agent executes existing stages. The checkpoint records progress. It does not execute connectors or replace ordinary application jobs.
 Read each stage's existing instructions when dispatching it. Use the Butler README for its commands and artifact contracts.
-Confirm that the selected Butler checkout contains the requested stage helpers and verifier commands before dispatch.
+Check each stage's required Butler helpers when dispatching that stage. Do not preflight later stages before startup or auth.
 Resolve missing source dependencies through ordinary development work, or retain a blocked step. Missing helpers cannot establish completion.
 
 ## Start the selected workflow
@@ -12,12 +12,15 @@ Resolve missing source dependencies through ordinary development work, or retain
 Record the runner's choice as `entry_mode`: `fresh`, `continue`, or `fix`.
 This choice selects the workflow. The checkpoint's separate `mode` still controls execution or an offline routing check.
 Preserve the selected provider, organization, tenant, connection, and requested scope when resolving existing work.
-Use bounded artifact and source metadata to find candidates. Ask the runner to select when several integrations or runs match.
+For a fresh run, follow [deterministic startup](startup.md), complete trusted auth, and then invoke inventory.
+For continuation or repair, use the supplied checkpoint or bounded local artifact metadata to identify the selected run.
+Ask the runner directly when the target is missing or several local runs match.
+Search Slack, Linear, project sources, or other chats only if the runner requests that search.
 Do not open CRM case payloads to identify a run or request credentials already held by the trusted setup component.
 
 | Runner choice | Start here | Work to execute |
 | --- | --- | --- |
-| **Start fresh** (`fresh`) | Create a new run ID and private checkpoint directory. Bind the selected integration through setup. | Run the complete development workflow unless the runner specifies narrower scope. Preserve existing application data and earlier run artifacts. |
+| **Start fresh** (`fresh`) | Collect CRM, organization, and auth choices through the [startup CLI](startup.md). Complete trusted auth and bind its setup handoff. | Run inventory when selected, then the existing development workflow within the requested scope. Preserve application data and earlier run artifacts. |
 | **Continue existing** (`continue`) | Locate the selected workflow checkpoint and its latest continuation. | Reconcile active jobs, verify retained evidence, and resume unfinished or stale steps. When no checkpoint exists, seed one from the existing integration and validated artifacts. |
 | **Fix existing** (`fix`) | Locate the selected integration, reported failure, and available findings or receipts. | Diagnose the issue and run its responsible stages, prerequisites, and verification. Keep unaffected stages outside the repair scope. |
 
@@ -27,7 +30,9 @@ For a repair without a known cause, start bounded diagnosis or the relevant veri
 Raw-case defects use the existing raw-case verifier and continuation loop. Document defects use the document stages and independent document verifier.
 Setup, discovery, projection, and scheduled-refresh defects return to their existing responsible stages with their required validation.
 If the runner has not identified the integration or issue, resolve that selection before starting a repair.
-Keep audit-only requests in `routing_check`. A repair choice does not expand an explicitly limited request into a complete rebuild.
+Use `routing_check` only for an explicit offline routing evaluation or planning-only request.
+An audit uses `execute` for authorized evidence collection and verification, with repair stages excluded.
+A repair choice does not expand an explicitly limited request into a complete rebuild.
 Fresh state does not delete earlier evidence, make inspected cases untouched, authorize all-matter activation, or reset an inherited allowance.
 After recording the choice and resolving required inputs, execute the selected workflow rather than stopping at a proposed plan.
 
@@ -40,9 +45,11 @@ Record an explicit scope reason for each excluded step. Missing evidence, tools,
 An existing implementation can satisfy a step through current validation evidence. Its presence in source code alone cannot satisfy it.
 Production rollout requires authorization for its named deployment and workflows. A full development request does not select it.
 Keep publication, tenant enablement, backfills, and production schedules within the existing stage's authorization boundaries.
-For an audit-only request, use `routing_check` and return the proposed work without dispatching repairs or application jobs.
+For an audit-only request, execute its authorized verification procedure and retain unresolved findings without making repairs.
+When fresh audit evidence requires ordinary development jobs, execute them only within the audit's requested scope.
 
 Maintain a private `workflow.json` using [the workflow schema](workflow.schema.json).
+For fresh runs, retain `startup.json` as a setup input. Its metadata receipt cannot complete the setup step.
 Set `entry_mode` on new or updated checkpoints. Older checkpoints remain readable without that field.
 Bind the provider, organization, setup handoff, and authorized scope. Resolve unknown setup values before dependent execution.
 Retain the cumulative request and duration budget with its existing usage ledger. Never reset usage when resuming or changing stages.
@@ -78,7 +85,10 @@ Use these step IDs in the checkpoint. Dependencies represent required evidence, 
 The normal validation path is setup, sampling, inventory, discovery, activation, normalization, raw verification, documents, document verification, nightly sync, then final checks.
 This path governs live validation and stage completion. [Parallel codegen](parallel-codegen.md) uses separate implementation dependencies within the same workflow.
 Generate contract-ready components before their live validation prerequisites complete. Keep their parent stages unfinished until ordinary validation succeeds.
-Production rollout follows final checks when selected. Customer setup must complete before final checks but can continue independently of inventory.
+Production rollout follows final checks when selected.
+Customer setup must complete before final checks only when selected. It can continue independently of inventory.
+For scoped runs, build final-check dependencies from selected stages and their required prerequisites.
+Exclude unrelated customer setup without adding it as a required dependency.
 Sampling may discover API catalog and population metadata before detailed inventory. It must protect cases before business payload inspection.
 Complete normalization changes before freezing the final raw verification plan, so that validation covers the actual dump writer.
 Adapt dependencies only when the existing stage permits it. Record the evidence supporting the change.
@@ -119,7 +129,7 @@ Stop repeated work that adds no relevant change or evidence. Changed inputs do n
 
 When raw verification fails, is inconclusive, or cannot produce a report, invoke [raw-case continuation](case-data-continuation.md).
 Reference its latest artifact in the raw verification step's `continuation` field. Keep its original reports and verdicts unchanged.
-Let that loop dispatch its existing setup, inventory, activation, or verifier actions and enforce its cumulative repair limit.
+Let that loop dispatch its existing setup, inventory, discovery, activation, or verifier actions and enforce its cumulative repair limit.
 Its implementation actions can use the same codegen pool under the original action, scope, round, and remaining allowance.
 Return integrated code to the existing responsible stage. Worker results cannot close the original finding or replace independent verification.
 The coordinator does not create another repair counter or refresh the loop's allowance.

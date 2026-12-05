@@ -1,0 +1,77 @@
+# Start a fresh integration
+
+Use this path after the runner selects **Start fresh**, or explicitly requests a fresh integration in the current request.
+Ask for missing startup details directly. Do not search Slack, Linear, project sources, or other chats unless the runner requests that search.
+Continue from metadata collection to trusted auth, then the selected stages. Leave implementation, verification, and repairs with the existing coordinator.
+
+## Collect nonsecret details
+
+Collect the CRM provider and login URL, Eve organization UUID and name, and auth method.
+Use the existing provider identifier when known. The CLI resolves configured CRM display names to their provider identifiers.
+Choose `anchor`, `application`, or `stored_login` for the existing trusted auth component.
+Reuse supplied values. The CLI can collect missing nonsecret fields from the runner in an interactive terminal.
+When the runner cannot use that terminal, ask for the missing fields together and pass the answers as flags.
+Do not collect passwords, API keys, MFA material, or reusable sessions in chat or startup arguments.
+
+For a new local organization, run the ordinary interactive setup first without `--organization-id`.
+Retain its generated organization UUID and name. Reuse its handoff during startup. Never invent an organization UUID.
+
+Run from `src/document_extractor` with the Butler Python environment.
+First confirm that `uv run python -m scripts.integration_factory_startup --help` succeeds.
+If the module is missing, integrate the startup CLI dependency before continuing. Do not substitute an unreviewed script.
+
+Collect startup metadata:
+
+```bash
+uv run python -m scripts.integration_factory_startup --output "$RUN_DIR/startup.json"
+```
+
+Pass known nonsecret values to avoid repeated prompts:
+
+```bash
+uv run python -m scripts.integration_factory_startup \
+  --provider "$CRM_PROVIDER" --crm-url "$CRM_URL" \
+  --organization-id "$ORG_ID" --organization-name "$ORG_NAME" \
+  --auth-method anchor --unattended \
+  --output "$RUN_DIR/startup.json"
+```
+
+Replace `anchor` with the selected `application` or `stored_login` method.
+Use `--unattended` only when the command flags supply all required details. Otherwise, let the CLI collect the missing metadata.
+For an existing `SetupHandoff`, also pass `--setup-handoff "$SETUP_HANDOFF"`.
+The CLI retains its reference and hash after checking the provider, organization UUID, and selected auth method against it.
+Use a new absolute private output path outside Git. Retain earlier startup artifacts when restarting or resuming.
+
+The CLI writes metadata and sets `next_stage` to `setup` and `resume_stage` to `crm_inventory`.
+It does not authenticate, prove tenant access, start inventory, or complete the workflow's setup step.
+
+## Complete trusted auth
+
+Read the startup artifact and continue with the selected auth method without another project-context search.
+
+- **Anchor:** follow [hosted CRM sign-in](anchor-authentication.md) in the configured workspace. Reuse the selected matching identity or enroll it there.
+- **Application:** reuse the selected Eve connection or open Eve's ordinary sign-in flow. Keep credential entry and MFA in that flow.
+- **Stored login:** use the existing `integration_setup` credential selection and hidden terminal prompts. Keep credential values inside that trusted component.
+
+The existing new stored-login prompts support Microsoft SSO with password and TOTP. Use the appropriate hosted or application flow for other login methods.
+
+Pass the selected provider, organization, and credential or enrolled identity to the existing setup CLI.
+Emit or reuse `SetupHandoff` through [the ordinary setup path](../SKILL.md#bind-the-inputs).
+For application connections, retain the explicit auth provider, auth type, and trusted application tunnel as the existing setup contract requires.
+An existing handoff avoids repeating credential collection. Its presence alone does not establish authenticated tenant access.
+Verify the expected CRM tenant through a protected read before completing setup.
+Retain the startup metadata, handoff, auth reference, and tenant evidence as the setup step's bound inputs and result.
+Never copy credential values into `startup.json`, the handoff, workflow state, logs, or reports.
+
+## Continue into inventory
+
+After setup-only work, retain its receipt and return to final checks within the selected scope. Do not dispatch inventory.
+For work that selects inventory, require trusted auth and matching tenant evidence first.
+Reuse matching retained authorized inventory when it satisfies the selected scope.
+Fresh browser inventory requires a matching browser identity and its enabled Eve grant.
+An application-login handoff provides metadata. It does not provide browser access or an Anchor grant.
+When those browser prerequisites remain absent, retain an inventory blocker and continue independent authorized work.
+Once the required browser access exists, invoke `crm-api-inventory` with the handoff and selected connection.
+Start with API catalog and population metadata. Reserve untouched verification cases before inspecting business payloads.
+Pass protected IDs and the complete inspection history through the existing [sampling procedure](case-data-verification.md#reserve-before-case-exploration).
+Then continue detailed inventory and the existing workflow. Do not add another connector executor or sampling algorithm.

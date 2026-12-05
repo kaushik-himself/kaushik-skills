@@ -23,6 +23,9 @@ Distinguish an observed empty collection from a failed, inaccessible, or omitted
 List operations with verified successful empty-response semantics in `no_content_operation_ids`.
 The evidence must show HTTP 200 or 204, zero response bytes, and a complete response body.
 Retain their no-content status and complete-body evidence. Do not describe a missing body as observed JSON null.
+Declare native HTML reads in `html_operation_ids`, within the case-data selection and disjoint from no-content operations.
+Require HTTP 200, HTML or XHTML media, positive bytes, `body_complete: true`, and `truncated: false`.
+Retain the original `NON_JSON` classification. Keep all ordinary read, replay, matter-binding, and pagination evidence.
 Empty-response evidence does not establish the shape or pagination of populated data.
 Disclose empty-only sections and request inventory follow-up before supporting their populated forms.
 Record evidence for optional resources and any exclusions that define the requested dump.
