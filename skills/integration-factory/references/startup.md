@@ -52,16 +52,16 @@ Use a new absolute private output path outside Git. Retain earlier startup artif
 The CLI writes metadata and sets `next_stage` to `setup` and `resume_stage` to `crm_inventory`.
 It does not authenticate, prove tenant access, start inventory, or complete the workflow's setup step.
 
-## Complete trusted auth
+## Complete configured connection setup
 
 Read the startup artifact and continue with the selected auth method without another project-context search.
-Before authentication or enrollment, bind that artifact to a private workflow checkpoint and save a running setup attempt.
+Before trusted setup or enrollment, bind that artifact to a private workflow checkpoint and save a running setup attempt.
 Retain the dispatch key, attempt count, selected targets, and remaining budget before the trusted component starts.
 Save its execution or identity reference as soon as it returns. Reconcile an uncertain enrollment outcome before retrying.
 On resume, reuse the retained attempt and connection result. A missing handoff alone does not justify another enrollment.
 
 - **Anchor:** follow [hosted CRM sign-in](anchor-authentication.md) in the configured workspace. Reuse the selected matching identity or enroll it there.
-- **Application:** reuse the selected Eve connection or open Eve's ordinary sign-in flow. Keep credential entry and MFA in that flow.
+- **Application:** reuse selected Eve connection metadata. Use its ordinary configuration flow only when the required connection is missing.
 - **Stored login:** use the existing `integration_setup` credential selection and hidden terminal prompts. Keep credential values inside that trusted component.
   For the first login on a provisioned local target, pass `--credential-source new --organization-id "$ORG_ID"` and the selected provider.
   This requires setup support for local organization selection without a credential catalog entry.
@@ -72,15 +72,17 @@ The existing new stored-login prompts support Microsoft SSO with password and TO
 Pass the selected provider, organization, and credential or enrolled identity to the existing setup CLI.
 Emit or reuse `SetupHandoff` through [the ordinary setup path](../SKILL.md#bind-the-inputs).
 For application connections, retain the explicit auth provider, auth type, and trusted application tunnel as the existing setup contract requires.
-An existing handoff avoids repeating credential collection. Its presence alone does not establish authenticated tenant access.
-Verify the expected CRM tenant through a protected read before completing setup.
-Retain the startup metadata, handoff, auth reference, and tenant evidence as the setup step's bound inputs and result.
+An existing handoff avoids repeating credential collection. Complete setup from configured credentials and selected connection, identity, grant, and reference metadata.
+Record **login: not tested**. Do not run fresh-login, reauthentication, MFA-challenge, or protected tenant-read probes to complete setup.
+Unverified login alone does not block setup, enrollment-reference recording, or handoff completion.
+Retain startup metadata, the handoff, and configured references as the setup step's bound inputs and result.
 Never copy credential values into `startup.json`, the handoff, workflow state, logs, or reports.
 
 ## Continue into inventory
 
 After setup-only work, retain its receipt and return to final checks within the selected scope. Do not dispatch inventory.
-For work that selects inventory, require trusted auth and matching tenant evidence first.
+For selected inventory work, use its configured connection and grant prerequisites.
+Perform its ordinary reads and tenant/scope checks within that data stage, without a separate login-proof step.
 Reuse matching retained authorized inventory when it satisfies the selected scope.
 Fresh browser inventory requires a matching browser identity and its enabled Eve grant.
 An application-login handoff provides metadata. It does not provide browser access or an Anchor grant.

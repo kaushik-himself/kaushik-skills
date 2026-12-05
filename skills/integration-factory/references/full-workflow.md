@@ -2,6 +2,8 @@
 
 Use this coordinator by default for integration runs, including new builds, continuation, and repairs.
 Follow [the runner intake](../SKILL.md#choose-the-workflow) before dispatch. An explicit choice in the current request satisfies that intake.
+Credential or connection setup only bypasses the broader workflow chooser and selects setup with its applicable final checks.
+Do not infer a broader run or require data-stage work for that scoped entry.
 The factory agent executes existing stages. The checkpoint records progress. It does not execute connectors or replace ordinary application jobs.
 Read each stage's existing instructions when dispatching it. Use the Butler README for its commands and artifact contracts.
 Check each stage's required Butler helpers when dispatching that stage. Do not preflight later stages before startup or auth.
@@ -10,13 +12,14 @@ Otherwise, retain a blocked step and continue independent authorized work. Missi
 
 ## Start the selected workflow
 
-Record the runner's choice as `entry_mode`: `fresh`, `continue`, or `fix`.
+For a broader run, record the runner's choice as `entry_mode`: `fresh`, `continue`, or `fix`.
+A setup-only entry can omit `entry_mode` when no broader choice applies.
 This choice selects the workflow. The checkpoint's separate `mode` still controls execution or an offline routing check.
 In `routing_check`, inspect supplied metadata and report proposed stages without dispatching authentication, CRM reads, or application jobs.
 Apply execution instructions below only in `execute` mode.
 Preserve the selected provider, organization, tenant, connection, and requested scope when resolving existing work.
 For a fresh run, follow [deterministic startup](startup.md) to collect nonsecret metadata and initialize its private workflow checkpoint.
-Bind startup metadata to setup inputs. Dispatch setup through the ordinary stage procedure before authentication or enrollment.
+Bind startup metadata to setup inputs. Dispatch setup through the ordinary stage procedure before trusted setup or enrollment.
 Persist its running attempt and dispatch key before the trusted component starts. Resume only the selected stages after setup returns.
 Apply startup's browser-access prerequisites before selected inventory work. Continue setup-only runs with scoped final checks.
 For continuation or repair, use the supplied checkpoint or bounded local artifact metadata to identify the selected run.
@@ -65,7 +68,7 @@ When fresh audit evidence requires ordinary development jobs, execute them only 
 
 Maintain a private `workflow.json` using [the workflow schema](workflow.schema.json).
 For fresh runs, retain `startup.json` as a setup input. Its metadata receipt cannot complete the setup step.
-Set `entry_mode` on new or updated checkpoints. Older checkpoints remain readable without that field.
+Set `entry_mode` when the broader intake or current request supplies that choice. Setup-only checkpoints can omit it.
 Bind the provider, organization, setup handoff, and authorized scope. Resolve unknown setup values before dependent execution.
 Retain the cumulative request and duration budget with its existing usage ledger. Never reset usage when resuming or changing stages.
 Keep case values, selected IDs, original responses, credentials, and sessions in restricted artifacts outside Git and aggregate handoffs.
@@ -79,11 +82,15 @@ Include the latest checkpoint path in progress handoffs and the completion repor
 
 ## Dispatch existing stages
 
+Setup completion does not require a fresh-login, reauthentication, MFA-challenge, or protected tenant-read probe.
+Complete its configured-reference checks and record **login: not tested**. Do not block setup solely because login is unverified.
+Actual data stages keep their ordinary reads, authentication behavior, and tenant/scope validation. Do not add a dedicated login test.
+
 Use these step IDs in the checkpoint. Dependencies represent required evidence, rather than a second connector execution framework.
 
 | Step | Existing stage or procedure | Evidence required for completion |
 | --- | --- | --- |
-| `setup` | [Bind the inputs](../SKILL.md#bind-the-inputs) and trusted login | Selected handoff, tenant identity, connection, and development scope. |
+| `setup` | [Bind the inputs](../SKILL.md#bind-the-inputs) and trusted configuration | Configured credentials or selected identity, connection, grant, and handoff references with development scope. Record login as not tested. |
 | `self_serve_setup` | [Customer setup](self-serve-setup.md) | The ordinary firm-admin flow and its required setup checks. It can run alongside inventory. |
 | `sampling` | [Early reservation](case-data-verification.md#reserve-before-case-exploration) | Metadata population, complete inspection history, and protected untouched cases before detailed exploration. |
 | `crm_inventory` | `crm-api-inventory` | Retained inventory, inspected-case ledger, source evidence, and resolution of claims required by later stages. |

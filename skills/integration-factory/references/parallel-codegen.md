@@ -25,7 +25,10 @@ Workers request changes to those files through their result or blocker. They do 
 For a full build, record separate implementation tasks for discovery, case dumps with normalization, and document sync.
 Record setup UI separately when its contract permits independent implementation.
 For scoped work, record each selected component. Record explicit scope exclusions for omitted components.
-Record these tasks at the first inventory handoff, before dispatching the first worker.
+Register setup UI tasks before launching their workers, using reviewed product contracts and synthetic fixtures.
+Those setup workers can start before CRM inventory.
+Record selected CRM-backed tasks at the first inventory handoff, before dispatching the first CRM-backed worker.
+That handoff must account for all selected discovery, case-dump, and document tasks, even when setup workers already ran.
 Use `blocked` when a task lacks evidence or a shared interface. Name the missing input and the stage that can supply it.
 Split out any part that has enough evidence to implement independently. Keep its unverified behavior outside the worker contract.
 Reassess the tasks after each inventory update and on resume. Dispatch ready peers up to the worker limit.

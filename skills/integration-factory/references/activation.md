@@ -7,7 +7,8 @@ Keep the discovery stage's eligibility, identity, transport, and tenant guarante
 For an existing connector's standalone repair, use the [standalone resync contract](case-data-verification.md#continue-the-same-integration) when targets lack discovery receipts.
 Validate explicit local targets, source identities, tenant evidence, ordinary resync jobs, and committed readback with that existing contract.
 Return those targeted receipts to continuation. They do not establish discovery or complete discovery-based activation.
-The discovery-bound initialization below applies when a validated discovery plan and receipt exist. Never fabricate them for standalone resync.
+Use the initialization, `activation validate-local` command, and activation completion criteria below only for the discovery-based path.
+For standalone resync, use `RawDataValidationPlan` with `validate_local_activation` directly. Never fabricate discovery artifacts.
 
 ## Bind the stage
 
@@ -142,7 +143,8 @@ Keep case values, storage contents, and reusable sessions outside Git and aggreg
 Capture guarded local snapshots before and after the completed invocation.
 Schema-version-2 snapshots cover all selected-provider matter rows, including deleted history, and whole-organization access, document, folder, and settings fingerprints.
 They fingerprint non-raw-data jobs and runs separately from typed `raw_data_jobs` and `raw_data_runs` observations.
-Run `activation validate-local` with the exact input artifacts, source files, configuration, execution record, and snapshots.
+For discovery-based activation or resync, run `activation validate-local` with the exact artifacts, source, configuration, execution record, and snapshots.
+For standalone resync, retain the direct `validate_local_activation` receipt from its `RawDataValidationPlan` instead.
 Retain each selected case's source output and normalized dump at the execution record's absolute paths.
 Record its `source_operation_ids`, `dump_sha256`, and `source_execution` from actual execution.
 Bind each case to its actual `job_id` and fresh `job_run_id`.
@@ -182,7 +184,8 @@ Run development-helper tests locally. Their exclusion from normal CI is intentio
 Run both codegen commands if public DTOs or enums change.
 Validate the canonical and installed skill, then use the README's independent forward-test workflow when warranted.
 
-Completion requires normal activation and resync execution, completed raw-data jobs, active rows, readable dumps, and successful validation.
+Discovery-based stage completion requires normal activation and resync execution, completed raw-data jobs, active rows, readable dumps, and successful validation.
+Standalone repair returns its direct resync-validation receipt without requiring activation or starting independent verification.
 After building or changing the case-dump connector, continue with [case-data verification](case-data-verification.md) on an independent random sample.
 When the workflow coordinator or raw-case continuation dispatches activation, return validation receipts to that caller first.
 Do not select or execute independent verification inside the nested repair action.

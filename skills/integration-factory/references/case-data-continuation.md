@@ -52,6 +52,8 @@ Use the same provider, organization, tenant, credential selection, and authorize
 A setup failure can leave provider, organization, and handoff null while a `setup` / `restore_prerequisite` action remains unresolved.
 Retain unknown selections as null. Resolve them before dependent live work. Never invent targets to save the failure.
 Retain the setup error and selected non-secret targets. Bind the real handoff before dependent live actions or a verified result.
+Without it, block inventory, discovery, native activation restoration, and verifier reruns.
+Explicitly limit any independent code-only repair task to offline inputs. It cannot claim native stage validation.
 Reuse activation and resync validation. Do not introduce another fetch, upload, or attachment transaction.
 Keep documents, structured CRM projection, nightly jobs, backfills, production writes, and publication outside this loop.
 
