@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Integration factory workflow checkpoint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "mode", "status", "previous", "binding", "budget", "usage", "steps", "next_action", "summary"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "entry_mode": {"enum": ["fresh", "continue", "fix"]},
+    "mode": {"enum": ["execute", "routing_check"]},
+    "status": {"enum": ["ready", "running", "complete", "needs_input", "incomplete"]},
+    "previous": {"$ref": "#/definitions/optional_artifact"},
+    "binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "organization_id", "handoff", "scope", "production_authorization"],
+      "properties": {
+        "provider": {"type": ["string", "null"], "minLength": 1},
+        "organization_id": {"type": ["string", "null"], "minLength": 1},
+        "handoff": {"$ref": "#/definitions/optional_artifact"},
+        "scope": {"type": "string", "minLength": 1},
+        "production_authorization": {"$ref": "#/definitions/optional_artifact"}
+      }
+    },
+    "budget": {"$ref": "case-data-continuation.schema.json#/properties/budget"},
+    "usage": {"$ref": "#/definitions/optional_artifact"},
+    "codegen": {"$ref": "codegen.schema.json"},
+    "steps": {
+      "type": "object",
+      "required": ["setup", "self_serve_setup", "sampling", "crm_inventory", "discovery", "activation", "normalization", "case_data_verification", "documents", "document_verification", "nightly_sync", "final_checks", "production_rollout"],
+      "propertyNames": {"$ref": "#/definitions/step_id"},
+      "patternProperties": {".*": {"$ref": "#/definitions/step"}},
+      "additionalProperties": false,
+      "properties": {
+        "production_rollout": {
+          "if": {"properties": {"status": {"const": "excluded"}}},
+          "else": {"properties": {"depends_on": {"contains": {"const": "final_checks"}}}}
+        }
+      }
+    },
+    "next_action": {"type": ["string", "null"], "minLength": 1},
+    "summary": {"$ref": "#/definitions/optional_artifact"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"mode": {"const": "routing_check"}}},
+      "then": {"properties": {"status": {"not": {"const": "complete"}}}}
+    },
+    {
+      "if": {"properties": {"steps": {"properties": {"production_rollout": {"properties": {"status": {"not": {"const": "excluded"}}}}}}}},
+      "then": {"properties": {"binding": {"properties": {"production_authorization": {"$ref": "#/definitions/artifact"}}}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "complete"}}},
+      "then": {
+        "properties": {
+          "mode": {"const": "execute"},
+          "next_action": {"type": "null"},
+          "summary": {"$ref": "#/definitions/artifact"},
+          "usage": {"$ref": "#/definitions/artifact"},
+          "codegen": {"properties": {
+            "active_tasks": {"maxItems": 0},
+            "tasks": {"additionalProperties": {"properties": {"status": {"enum": ["integrated", "excluded"]}}}}
+          }},
+          "binding": {"properties": {
+            "provider": {"type": "string", "minLength": 1},
+            "organization_id": {"type": "string", "minLength": 1},
+            "handoff": {"$ref": "#/definitions/artifact"}
+          }},
+          "steps": {
+            "patternProperties": {".*": {"properties": {"status": {"enum": ["completed", "excluded"]}}}},
+            "properties": {"final_checks": {"properties": {"status": {"const": "completed"}}}}
+          }
+        }
+      },
+      "else": {"properties": {"next_action": {"type": "string", "minLength": 1}}}
+    }
+  ],
+  "definitions": {
+    "artifact": {"$ref": "case-data-continuation.schema.json#/definitions/artifact"},
+    "optional_artifact": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/artifact"}]},
+    "step_id": {"enum": ["setup", "self_serve_setup", "sampling", "crm_inventory", "discovery", "activation", "normalization", "case_data_verification", "documents", "document_verification", "nightly_sync", "final_checks", "production_rollout"]},
+    "step": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "depends_on", "inputs", "input_sha256", "attempts", "execution_refs", "receipt", "reason"],
+      "properties": {
+        "status": {"enum": ["pending", "running", "completed", "blocked", "failed", "stale", "excluded"]},
+        "depends_on": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/step_id"}},
+        "inputs": {"type": "object", "additionalProperties": {"$ref": "#/definitions/artifact"}},
+        "input_sha256": {"anyOf": [{"type": "null"}, {"$ref": "case-data-continuation.schema.json#/definitions/sha256"}]},
+        "attempts": {"type": "integer", "minimum": 0},
+        "execution_refs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "receipt": {"$ref": "#/definitions/optional_artifact"},
+        "continuation": {"$ref": "#/definitions/optional_artifact"},
+        "reason": {"type": ["string", "null"], "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"enum": ["running", "completed"]}}},
+          "then": {"properties": {
+            "inputs": {"minProperties": 1},
+            "input_sha256": {"$ref": "case-data-continuation.schema.json#/definitions/sha256"}
+          }}
+        },
+        {
+          "if": {"properties": {"status": {"const": "running"}}},
+          "then": {"properties": {"attempts": {"minimum": 1}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "completed"}}},
+          "then": {"properties": {"receipt": {"$ref": "#/definitions/artifact"}}}
+        },
+        {
+          "if": {"properties": {"status": {"enum": ["blocked", "failed", "stale", "excluded"]}}},
+          "then": {"properties": {"reason": {"type": "string", "minLength": 1}}}
+        }
+      ]
+    }
+  }
+}

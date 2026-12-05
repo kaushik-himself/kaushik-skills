@@ -1,23 +1,43 @@
 ---
 name: integration-factory
-description: Build and verify Butler CRM connectors and customer self-serve setup. Use for Golden Gate discovery, case-dump activation and resync, independent raw case-data or document-sync verification after a build or standalone, normalization through Eve's CRM projection, document sync, scheduled discovery and refresh, or authorized production Anchor workflow rollout.
+description: Run the Butler CRM integration workflow. Start fresh, continue an existing integration, or fix an existing integration through setup, discovery, case dumps, normalization, documents, verification, and scheduled refresh.
 ---
 
 # Integration factory
 
 For **Fix existing** code changes, follow [publish the fix](#publish-the-fix) before the final handoff.
 
-Continue one factory through setup, CRM API inventory, and connector implementation.
+Run [the workflow coordinator](references/full-workflow.md) by default, including its verifier and repair loop.
+Use [three parallel codegen workers](references/parallel-codegen.md) for independent implementation tasks in isolated worktrees.
+The coordinator alone writes shared workflow state and integrates worker results before independent verification.
+
+## Choose the workflow
+
+At the start of an integration run, ask the runner:
+
+> Do you want to start fresh, continue an existing integration, or fix an existing integration?
+
+Present three choices: **Start fresh**, **Continue existing**, and **Fix existing**.
+Use the available user-input tool, or ask in chat. Wait for the choice before dispatching stages or reading CRM case details.
+If the current request already explicitly supplies a choice, use that answer without asking again.
+Do not repeat the question during stage handoffs, automatic repairs, or an ongoing run.
+Then follow [the selected workflow](references/full-workflow.md#start-the-selected-workflow), resolve its integration and artifacts, and execute it.
+Ask only for selections or inputs that the request and available context do not establish.
+
 Locate the Butler checkout from task context.
 Read `src/document_extractor/analysis/integration_factory/README.md` there for helper commands and artifact contracts.
 Read applicable `AGENTS.md` files before changing code.
 
-Select the stage from the user's request:
+## Stage references
+
+Use these references when the coordinator dispatches a stage.
+An explicitly limited request uses a scoped workflow with the stage's required prerequisites and verification.
+Do not expand it to unrelated stages.
 
 - **Customer self-serve setup:** follow [self-serve setup](references/self-serve-setup.md) to build the firm-admin connection flow. This stage can run before CRM inventory.
 - **Discovery:** follow the sections below. Discover open, nonarchived, nondeleted identities into the selected local organization as inactive matters.
 - **Activation or resync with case dumps only:** read [activation](references/activation.md). Extend a validated discovery connector through standard on-demand paths.
-- **Raw case-data verification:** read [case-data verification](references/case-data-verification.md). Verify a built connector on an independent random sample, or start standalone through factory setup.
+- **Raw case-data verification:** read [case-data verification](references/case-data-verification.md). Verify a built connector on an independent random sample, or start standalone through factory setup. Resolve outstanding work through [raw-case continuation](references/case-data-continuation.md).
 - **Case-dump normalization:** read [case-dump normalization](references/normalization.md). Map retained case data to versioned records and verify Eve's CRM projection.
 - For **document sync**, read [document sync](references/documents.md). Implement and verify document sync for selected active matters. Use the lifecycle guidance when activation or resync must trigger it.
 - **Document-sync verification:** read [document verification](references/document-verification.md). Reconcile complete listings and verify sampled originals with the existing independent sampling workflow.
@@ -27,11 +47,17 @@ Select the stage from the user's request:
 For activation and document sync, use the relevant reference and the shared input requirements below.
 For normalization from retained case data, start with the recorded source and its coverage evidence. Reuse the setup and inventory if the mapping needs source clarification.
 For lifecycle-triggered sync, verify the case dump and the automatically triggered document job from each requested entry point.
+For case-dump builds and standalone raw-data verification, reserve the independent sample before detailed case inventory or development reads.
+Start with setup, API catalog discovery, and minimal population metadata. Follow the early reservation procedure in [case-data verification](references/case-data-verification.md).
+Use metadata counts and presence flags to include different case types, populated resources, and supported assignment modes in the holdout.
+Pass the reservation to inventory and verification. Keep reserved cases outside all inventory, debugging, and implementation reads.
 After building or changing a case-dump connector, continue through independent [case-data verification](references/case-data-verification.md) after normal development validation.
+For raw-case verification, build-and-verify, or repair requests, invoke existing stages until verification passes or a continuation stop applies.
+An audit-only request reports the continuation without making repairs. Keep the verifier's evidence independent from connector changes.
 After building or changing document sync, continue through independent [document verification](references/document-verification.md) after normal development validation.
 Document verification ends after confirmed downloads and committed-original byte checks. Preprocessing and indexing remain outside its scope.
 Use the [verification summary format](references/verification-summary.md) for verification completion reports.
-Reuse the same setup, inventory, connector, and configuration. Select fresh cases after freezing these inputs.
+Continue with the selected integration and setup. Freeze current inventory, connector, and configuration before reading reserved verification cases.
 Discovery-only work does not start case-data verification.
 Discovery applies organization matter settings and preserves existing activation state on reruns.
 Discovery and case-dump-only activation or resync exclude document work.
@@ -42,7 +68,9 @@ Keep application writes within the requested stages.
 
 Reuse the existing `SetupHandoff` and selected credential, enrolled identity, or application OAuth reference.
 For an existing OAuth connection, use setup's `--application-api-base` and `--auth-provider` options.
-Use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
+For an application username/password connection, also pass `--auth-type USERNAME_PASSWORD`.
+For OAuth, use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
+Setup reads connection metadata only. Use the application's ordinary auth component for username/password credentials.
 If setup is missing, run `python -m scripts.integration_setup --handoff-output "$RUN_DIR/setup.json"` interactively.
 Use its organization, provider, scope, account, region, and explicit credential selection.
 Several credentials or grants require an explicit operator choice.

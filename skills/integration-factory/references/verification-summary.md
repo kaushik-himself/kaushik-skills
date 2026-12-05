@@ -1,75 +1,82 @@
 # Verification summary format
 
-Use this format for the factory completion summary after raw-data or document verification.
-Keep the existing machine-readable assessments, findings, receipts, and evidence unchanged when updating presentation.
+Use this format after raw-data or document verification.
+Keep the machine assessments, findings, receipts, and evidence unchanged when updating presentation.
 
-Render these sections in this order:
+Present the review decision first. Then show fixes before merge, checks before release, the verification summary, and audit details.
 
-1. Full verification status.
-2. Key gaps.
-3. Verification summary.
-4. Other details.
+## Review decision
 
-## Full verification status
+Select one decision from the findings:
 
-Lead with the overall verification result. A completed execution does not establish successful verification.
-Show execution, confirmed findings, and coverage as separate facts.
-Give raw case data and document downloads their own status when both stages ran.
+| Decision | Use when | Show |
+| --- | --- | --- |
+| **Needs work** | Confirmed discrepancies require a change. | The concrete issues to fix before merging. |
+| **Check before releasing** | Material verification remains outstanding, without an established code fix. | The checks that need another verification before release. |
+| **Approve with no issues** | No merge fix or additional release check remains within the reviewed scope. | The scope and supporting verification evidence. |
 
-Use these status descriptions as applicable:
+Confirmed discrepancies take priority when both fixes and release checks remain.
+A completed execution does not establish successful verification.
+Keep execution, confirmed discrepancies, and material coverage separate.
+The review decision does not authorize deployment.
 
-- **Gaps found:** the report contains confirmed discrepancies.
-- **Coverage incomplete:** required checks or population groups remain unverified.
-- **No gaps found in checked scope:** the completed checks found no discrepancy.
-- **Verified within selected scope:** required checks passed for the declared scope.
-- **Execution incomplete:** the requested run did not finish.
-- **Unknown:** the source assessment does not establish a result.
+Use a prominent decision banner, labeled evidence counts, and a short **Check before release** list.
+Use text labels with colors. Label the comparison count **Cases checked**.
+This count does not establish that every comparison passed.
+Give raw case data and document downloads separate results when both stages ran.
+Keep preprocessing and indexing outside document verification scope.
 
-Combine findings and coverage when both apply. Do not replace either fact with a generic completion label.
-Preserve the raw-data verdict: `fail` for confirmed gaps, `inconclusive` for unverified coverage, and `pass` otherwise.
-Keep document preprocessing and indexing explicitly outside verification scope.
-Do not treat the unchecked originals outside a standard byte sample as a newly discovered defect.
+Preserve the machine raw-data verdict: `fail` for confirmed gaps, `inconclusive` for unverified coverage, and `pass` otherwise.
+The human decision applies reviewer-accepted materiality to those recorded facts. Keep accepted omissions in presentation provenance and machine evidence.
+Do not present an incidental optional sample group as a release issue when the reviewer has accepted its omission.
+Keep comparison scope, fresh verification, execution, and evidence-integrity checks required.
+Keep material missing case types and populated resource coverage visible.
 
-Example:
+## Fixes before merge
 
-| Area | Status |
-| --- | --- |
-| Overall | Gaps found. Coverage incomplete. |
-| Execution | Completed |
-| Raw case data | Gaps found. Coverage incomplete. |
-| Document downloads | No gaps found in checked scope. Coverage incomplete. |
-| Preprocessing and indexing | Outside verification scope |
+List confirmed discrepancies and the changes they require.
+State the stage, affected scope, count, and unit. Distinguish missing records, field occurrences, and distinct paths.
+Keep unknown counts unknown. Do not invent an owner or proven cause.
+Link to the existing findings and evidence where needed.
+If no confirmed discrepancy exists, state that directly.
 
-## Key gaps
+Accepted null or empty-value omissions are not reviewer findings.
+Exclude them from human tables, issue counts, release checks, and the decision.
+Keep their diagnostics in machine evidence. Keep unexpected populated-value loss visible.
+Intentional scope exclusions are scope boundaries.
 
-List confirmed discrepancies first. Then list the most important unverified coverage.
-State the affected stage, count, unit, and scope. Distinguish field occurrences, distinct paths, and missing records.
-Keep unknown counts unknown. Do not invent an owner, cause, closure action, or severity.
-Link to existing findings or evidence when the reader needs more detail.
-If no confirmed gaps exist, say so. Keep remaining coverage limits visible.
+## Check before release
+
+List only material checks that need more verification before release.
+For each check, show **Cause** and **Verification needed**.
+Use recorded facts to establish the cause. If the cause is unknown, say so.
+State the evidence that closes the check. A wording change cannot close an evidence gap.
+Do not imply that a saved-evidence replay verifies fresh connector output.
+
+Combine sample-size and populated-resource limits when the same sampling change closes them.
+Require representative case types and populated examples of the in-scope resources.
+Report empty source collections as valid empty comparisons with unexercised populated behavior.
+Do not infer organization-wide absence from an empty sample or label it missing data.
+Reused cases provide regression evidence. A new seed does not make previously inspected cases independent.
 
 ## Verification summary
 
-Use a compact table with **Check**, **Scope**, and **Result** columns.
-Report the completed resyncs, reconciled file identities, sampled original-byte checks, and rerun observations when available.
-Attach each number to its population. Keep file-list reconciliation separate from sampled byte integrity.
-For example, write “40 files reconciled” and “15 of 15 sampled originals matched.”
-Do not combine those counts into a single verification total.
+Use a compact **Check**, **Scope**, and **Result** table.
+Report completed resyncs, reconciled file identities, sampled original-byte checks, and rerun observations where available.
+Attach each number to its population. Keep complete file-list reconciliation separate from sampled byte integrity.
+Do not treat unchecked originals outside a standard byte sample as a new defect.
+Do not present sample percentages as provider-wide completeness.
 
 ## Other details
 
-Put supporting information after the verification summary:
+Use disclosure blocks for long supporting details:
 
-- Scope, exclusions, independent selection, and sampling method.
-- Representation diagnostics and intentional exclusions, with counts separate from confirmed missing data.
-- Remaining coverage limits, including empty-only sections and incomplete field mappings.
-- Evidence links, artifact hashes, revisions, and execution references.
-- Recorded usage and accounting limits.
-- Validation results and retained development artifacts.
+- Scope, intentional exclusions, independent selection, and sampling method.
+- Material coverage limits and resource types without populated examples.
+- Evidence links, hashes, revisions, and execution references.
+- Recorded usage, accounting limits, and development validation.
 
-Keep this information available without crowding the opening result.
-Use descriptive disclosure blocks in HTML for long audit details.
-Keep case values, filenames, credentials, reusable sessions, and raw source responses out of the aggregate summary.
-Preserve the original verification time. Identify a formatting update separately from a new verification run.
-For a retrospective replay, retain the original assessment and identify the new rules, replay time, and frozen evidence.
-Explain which findings changed classification. Do not count historical requests, resyncs, or usage as new execution.
+Keep case values, filenames, credentials, reusable sessions, and raw source responses out of aggregate summaries.
+Preserve the original verification time. Identify presentation updates separately from new verification.
+For a replay, identify the frozen evidence, updated rules, and replay time.
+Do not count historical requests, resyncs, or usage as new execution.

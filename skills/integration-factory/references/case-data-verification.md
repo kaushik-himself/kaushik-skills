@@ -6,6 +6,25 @@ For a standalone request, start with factory setup and inventory, then use the s
 Read the factory README's case-data verification section for commands and artifact contracts.
 The helpers validate retained evidence. The executing agent runs source reads and the connector through the existing factory paths.
 
+## Reserve before case exploration
+
+Read this section before detailed inventory, implementation, debugging, or source-value validation of a case-dump build.
+Start with the same setup, API catalog, tenant identity, and complete minimal population listing.
+Discover count-only listings, searches, and presence metadata for the requested resources before reserving cases.
+Bind `CasePopulation.feature_rules` to original metadata pointers. Declare resource, case-type, and assignment coverage objectives explicitly.
+Resource and assignment pointers require nonnegative integer counts or booleans. Case-type pointers require an exact metadata match.
+Zero and false mean an observed empty feature. Null and absent metadata remain unknown. Rich detail arrays are not population metadata.
+Do not inspect candidate business payloads to locate populated cases before reservation.
+If the CRM exposes no suitable metadata, use a separate discovery pool and retain unknown holdout coverage.
+
+Run `case-data reserve` with the handoff and metadata population before case inventory. See the README for exact commands.
+The reservation protects a seeded random sample with populated feature coverage before random filling.
+It leaves the initial sample count for inventory by default. An insufficient population produces an explicit incomplete reservation.
+Pass the reservation to the inventory runtime through `--verification-reservation` and to `case-data init` through `--reservation`.
+Keep those IDs outside direct readers, connector debugging, and all development-case reads until the frozen verification execution.
+The verifier rejects contaminated reserved cases instead of replacing them with easier examples.
+Already-inspected populations can reserve only remaining untouched cases. A new reservation does not reset earlier selections or source inspection history.
+
 ## Continue the same integration
 
 Reuse the setup handoff, explicit credential selection, authenticated tenant, inventory, connector files, and nonsecret configuration.
@@ -17,8 +36,10 @@ For standalone verification, reuse an authorized setup handoff when available.
 Otherwise, invoke the factory's interactive setup command to collect CRM credentials and organization details through trusted prompts.
 Select among existing credentials or enrolled identities explicitly.
 For an existing application OAuth connection, use unattended setup with the selected provider, organization, and auth provider.
+For an application username/password connection, select the same metadata and pass `--auth-type USERNAME_PASSWORD`.
 Pass `--application-api-base` through a trusted loopback connection. Setup verifies application metadata without exporting credentials.
-Use the trusted token issuer for subsequent source reads. Keep refresh credentials in its existing auth component.
+For OAuth, use the trusted token issuer for source reads. Keep refresh credentials in its existing auth component.
+Use the application's ordinary auth component for username/password credentials. Keep values out of handoffs and evidence artifacts.
 Verify authentication and the CRM tenant before inventory or case reads.
 Use the same provider and organization through setup, inventory, selection, and verification.
 Do not ask for passwords in chat or create a separate credential store.
@@ -92,8 +113,8 @@ Use known matter types, templates, configurations, populated sections, and large
 Use listing or configuration metadata for grouping. Do not inspect candidate case details before selection.
 Keep unknown grouping metadata explicit.
 
-Freeze the inventory, connector files, independent reader files, configuration, population, comparison rules, and development-case exclusions before drawing the sample.
-The helper records their digests and randomly selects cases without replacement within the representative groups.
+Freeze the inventory, connector files, independent reader files, configuration, population, comparison rules, and development-case exclusions before using the holdout.
+The helper records their digests and verifies the reserved selection without replacement within representative groups.
 Exclude all inspected inventory cases, development cases, and samples from supplied previous verification plans.
 Use the configured sample target and maximum within the remaining request and time budgets.
 Do not reset those budgets when moving from inventory to verification.
@@ -121,6 +142,15 @@ Use `operation_sources` to bind original response bodies to inventory operations
 Bind each field disposition to a source selector that reaches the field.
 Retain each original response body separately and supply its page evidence in `before_reads` and `after_reads`.
 Use observed pagination semantics to choose single-response, cursor, or reported-total verification.
+Use `numbered` for an attested page-index listing. Freeze its first index and retain each request's index and page size.
+The numbered mode requires a final successful empty page. It does not change other pagination modes.
+For repeated child requests, opt into `grouped_requests` with single-response or numbered pagination.
+Retain each sanitized request's method, relative path, query, and body in `ResponsePage.request` and the source response packet's `request`.
+These representations must match. Keep credentials and authentication headers outside request evidence.
+For numbered groups, declare `request_page_index_pointer` and `request_page_size_pointer` within `/query` or `/body`.
+Query page values use canonical decimal strings. JSON body page values use integers.
+The verifier groups the complete request after removing only these two page fields. It preserves all parent IDs and other filters.
+Each group retains its own complete pagination chain. Single-response groups retain every request field.
 Do not choose single-response verification merely because the capture contains one page.
 Include every expected case-data section in the frozen comparison rules.
 Account for every inventory operation and successful response field with a comparison disposition or explicit exclusion.
@@ -148,7 +178,7 @@ Produce the machine-readable report and its Markdown and HTML views from the sam
 Separate completed execution from verification success.
 Report `verdict: fail` for confirmed gaps, `inconclusive` for remaining unverified coverage, and `pass` otherwise.
 Show valid empty comparisons and unexercised populated coverage separately. An empty-only sample does not establish data loss.
-Keep representation diagnostics and intentional exclusions separate from confirmed missing-data counts.
+Keep accepted representation diagnostics in machine evidence only. Show intentional exclusions as scope boundaries.
 Show confirmed gaps and unverified scope together when both occur.
 Keep empty-only, unavailable, truncated, failed, and explicitly excluded sections visible.
 Unknown totals remain unknown. Do not present a sample percentage as provider-wide completeness.
@@ -162,4 +192,6 @@ Report the observed gap, affected scope, source and dump field paths, evidence, 
 Attach the result to the factory completion report.
 Unresolved required checks prevent a claim of verified raw-data coverage.
 Successful helper checks do not establish undiscovered provider surfaces or configurations outside the tested scope.
-Report findings for review. This stage does not automatically change connector code or create fix MRs.
+Retain the verifier's findings and frozen evidence before any repair.
+Continue through [raw-case continuation](case-data-continuation.md) for outstanding findings, coverage limits, or preflight failures.
+The factory invokes authorized repair stages. The verifier itself does not change connector code or publish MRs.

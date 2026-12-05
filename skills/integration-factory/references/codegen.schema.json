@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Integration factory code generation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["worker_limit", "active_tasks", "tasks"],
+  "properties": {
+    "worker_limit": {"const": 3},
+    "active_tasks": {
+      "type": "array", "maxItems": 3, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "tasks": {
+      "type": "object", "propertyNames": {"minLength": 1},
+      "additionalProperties": {"$ref": "#/definitions/task"}
+    }
+  },
+  "definitions": {
+    "artifact": {"$ref": "case-data-continuation.schema.json#/definitions/artifact"},
+    "optional_artifact": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/artifact"}]},
+    "revision": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+    "optional_revision": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/revision"}]},
+    "optional_string": {"type": ["string", "null"], "minLength": 1},
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "stage", "depends_on", "base_revision", "contract", "inputs", "input_sha256", "owned_paths", "worktree", "branch", "execution_ref", "attempts", "seconds_reserved", "result", "result_revision", "integration", "integrated_revision", "reason"],
+      "properties": {
+        "status": {"enum": ["pending", "running", "produced", "integrating", "integrated", "blocked", "failed", "stale", "excluded"]},
+        "stage": {"enum": ["self_serve_setup", "discovery", "activation", "normalization", "documents", "nightly_sync"]},
+        "depends_on": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "base_revision": {"$ref": "#/definitions/optional_revision"},
+        "contract": {"$ref": "#/definitions/optional_artifact"},
+        "inputs": {"type": "object", "additionalProperties": {"$ref": "#/definitions/artifact"}},
+        "input_sha256": {"anyOf": [{"type": "null"}, {"$ref": "case-data-continuation.schema.json#/definitions/sha256"}]},
+        "owned_paths": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^*?\\[\\]\\\\]+$"}
+        },
+        "worktree": {"$ref": "#/definitions/optional_string"},
+        "branch": {"$ref": "#/definitions/optional_string"},
+        "execution_ref": {"$ref": "#/definitions/optional_string"},
+        "attempts": {"type": "integer", "minimum": 0},
+        "seconds_reserved": {"type": "integer", "minimum": 0},
+        "result": {"$ref": "#/definitions/optional_artifact"},
+        "result_revision": {"$ref": "#/definitions/optional_revision"},
+        "integration": {"$ref": "#/definitions/optional_artifact"},
+        "integrated_revision": {"$ref": "#/definitions/optional_revision"},
+        "reason": {"$ref": "#/definitions/optional_string"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"enum": ["running", "produced", "integrating", "integrated"]}}},
+          "then": {"properties": {
+            "base_revision": {"$ref": "#/definitions/revision"},
+            "contract": {"$ref": "#/definitions/artifact"},
+            "inputs": {"minProperties": 1},
+            "input_sha256": {"$ref": "case-data-continuation.schema.json#/definitions/sha256"},
+            "owned_paths": {"minItems": 1},
+            "worktree": {"type": "string", "minLength": 1},
+            "branch": {"type": "string", "minLength": 1},
+            "attempts": {"minimum": 1}
+          }}
+        },
+        {
+          "if": {"properties": {"status": {"enum": ["produced", "integrating", "integrated"]}}},
+          "then": {"properties": {
+            "result": {"$ref": "#/definitions/artifact"},
+            "result_revision": {"$ref": "#/definitions/revision"}
+          }}
+        },
+        {
+          "if": {"properties": {"status": {"enum": ["integrating", "integrated"]}}},
+          "then": {"properties": {"integration": {"$ref": "#/definitions/artifact"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "integrated"}}},
+          "then": {"properties": {"integrated_revision": {"$ref": "#/definitions/revision"}}}
+        },
+        {
+          "if": {"properties": {"status": {"enum": ["blocked", "failed", "stale", "excluded"]}}},
+          "then": {"properties": {"reason": {"type": "string", "minLength": 1}}}
+        }
+      ]
+    }
+  }
+}
