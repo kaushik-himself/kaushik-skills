@@ -302,6 +302,45 @@
         }
       ]
     },
+    "extract-taste": {
+      "category": "presentation",
+      "summary": "Measure visual references and build editable style canvases.",
+      "requires_skills": [],
+      "requirements": [
+        "Node.js 18 or later and Chromium for automated measurement and checks",
+        "FFmpeg for video frame extraction"
+      ],
+      "imported_from": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/extract-taste",
+      "source_repository": {
+        "url": "https://github.com/ibelick/skills",
+        "path": "skills/extract-taste",
+        "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+        "note": "Includes the upstream repository's MIT license."
+      },
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b"
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "dc71887f3c984484c58afb837cb88342955edf34ba50f198cb2c2a31b347c138"
+        },
+        {
+          "path": "canvas/canvas.js",
+          "sha256": "35759c6b900507021b887378082907c8a26b688e304df74776ad770574a80278"
+        },
+        {
+          "path": "canvas/index.html",
+          "sha256": "85113ffd9e9e281ec53b96eb473244199e0762ad9c8772e2c3354a0f6d32aa89"
+        },
+        {
+          "path": "measure.mjs",
+          "sha256": "0d617d2fae0cc6b90240570309a71ad29d388aa1d21daee62b52bb908b3c8ed5"
+        }
+      ]
+    },
     "integration-factory": {
       "category": "crm",
       "summary": "Build and verify Butler CRM integrations.",

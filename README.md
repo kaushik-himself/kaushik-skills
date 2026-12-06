@@ -1,6 +1,6 @@
 # Kaushik's skills
 
-Private personal collection of 12 agent skills.
+Private personal collection of 13 agent skills.
 Each skill has one directory under `skills/<name>/`, including its references, scripts, and assets.
 The initial import preserved all 90 skill files. Later commits record changes to these canonical files.
 
@@ -18,6 +18,7 @@ The initial import preserved all 90 skill files. Later commits record changes to
 | Communication | [slack-triage-monitor](skills/slack-triage-monitor/SKILL.md) | Triage Slack asks and prepare attached drafts. |
 | Presentation | [response-design](skills/response-design/SKILL.md) | Choose answer formats and visual layouts. |
 | Presentation | [dynamic-visual-reply](skills/dynamic-visual-reply/SKILL.md) | Render interactive tables, forms, cards, and reviews. |
+| Presentation | [extract-taste](skills/extract-taste/SKILL.md) | Measure visual references and build editable style canvases. |
 | Hiring | [evaluating-take-home-assignments](skills/evaluating-take-home-assignments/SKILL.md) | Review candidate coding submissions. |
 | Operations | [delete-all-matters](skills/delete-all-matters/SKILL.md) | Delete matters through the Eve public API after authorization. |
 
@@ -35,11 +36,11 @@ Profiles belong to this repository's installer. They are not native Codex config
 
 | Profile | Selected skills | Added dependencies |
 |---|---|---|
-| `all` | All 12 skills | Already included |
+| `all` | All 13 skills | Already included |
 | `engineering` | `adhd`, `review-mr`, `stacked-mrs` | None |
 | `crm` | `integration-factory` | `crm-api-inventory`, `reverse-engineer-anything` |
 | `communication` | `slack-triage-monitor` | `kaushik-replies` |
-| `presentation` | `response-design` | `dynamic-visual-reply` |
+| `presentation` | `response-design`, `extract-taste` | `dynamic-visual-reply` |
 
 ## Local use
 
@@ -84,13 +85,13 @@ The private `internal-skills` repository supplied `review-mr`.
 The ADHD and REA entries retain their upstream source links.
 
 Edit canonical skills here, validate the change, and commit it.
-This repository is the source of truth for all 12 local Codex skills, including `review-mr`.
+This repository is the source of truth for all 13 local Codex skills, including `review-mr`.
 The `internal-skills` repository records the historical source for that import.
 Preserve third-party notices. This collection does not apply a new blanket license to imported skills.
 
 ## Local Codex installations
 
-All 12 directories under `~/.agents/skills/` link to their canonical directories in this checkout.
+All 13 directories under `~/.agents/skills/` link to their canonical directories in this checkout.
 Existing compatibility paths under `~/.codex/skills/` also link here.
 Edit files in this checkout. The symlinks expose those edits to local Codex without another copy step.
 Keep this checkout at its current path, or update the symlinks after moving it.
