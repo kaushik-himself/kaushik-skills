@@ -23,6 +23,25 @@
         }
       ]
     },
+    "aws-sso-prodoperator": {
+      "category": "engineering",
+      "summary": "Check and refresh Eve AWS SSO for ProdOperator.",
+      "requires_skills": [],
+      "requirements": [
+        "Butler checkout",
+        "AWS CLI",
+        "Eve IAM Identity Center access"
+      ],
+      "imported_from": ".agents/skills/aws-sso-prodoperator",
+      "source_repository": null,
+      "upstream": null,
+      "import_files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "366cc6ce3667e98fada2ed40d8f7d7f31241ec87a9ce08c6e100ccee7c9d7072"
+        }
+      ]
+    },
     "crm-api-inventory": {
       "category": "crm",
       "summary": "Discover CRM APIs, objects, and fields.",

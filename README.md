@@ -1,6 +1,6 @@
 # Kaushik's skills
 
-Private personal collection of 13 agent skills.
+Private personal collection of 14 agent skills.
 Each skill has one directory under `skills/<name>/`, including its references, scripts, and assets.
 The initial import preserved all 90 skill files. Later commits record changes to these canonical files.
 
@@ -9,6 +9,7 @@ The initial import preserved all 90 skill files. Later commits record changes to
 | Category | Skill | Purpose |
 |---|---|---|
 | Engineering | [adhd](skills/adhd/SKILL.md) | Explore open-ended problems through parallel ideation. |
+| Engineering | [aws-sso-prodoperator](skills/aws-sso-prodoperator/SKILL.md) | Check and refresh Eve AWS SSO for ProdOperator. |
 | Engineering | [review-mr](skills/review-mr/SKILL.md) | Review GitLab merge requests, discussions, and CI. |
 | Engineering | [stacked-mrs](skills/stacked-mrs/SKILL.md) | Create and maintain stacked Butler merge requests. |
 | Engineering | [reverse-engineer-anything](skills/reverse-engineer-anything/SKILL.md) | Inspect packaged apps, artifacts, and runtimes through REA. |
@@ -36,8 +37,8 @@ Profiles belong to this repository's installer. They are not native Codex config
 
 | Profile | Selected skills | Added dependencies |
 |---|---|---|
-| `all` | All 13 skills | Already included |
-| `engineering` | `adhd`, `review-mr`, `stacked-mrs` | None |
+| `all` | All 14 skills | Already included |
+| `engineering` | `adhd`, `aws-sso-prodoperator`, `review-mr`, `stacked-mrs` | None |
 | `crm` | `integration-factory` | `crm-api-inventory`, `reverse-engineer-anything` |
 | `communication` | `slack-triage-monitor` | `kaushik-replies` |
 | `presentation` | `response-design`, `extract-taste` | `dynamic-visual-reply` |
@@ -85,13 +86,13 @@ The private `internal-skills` repository supplied `review-mr`.
 The ADHD and REA entries retain their upstream source links.
 
 Edit canonical skills here, validate the change, and commit it.
-This repository is the source of truth for all 13 local Codex skills, including `review-mr`.
+This repository is the source of truth for all 14 local Codex skills, including `review-mr`.
 The `internal-skills` repository records the historical source for that import.
 Preserve third-party notices. This collection does not apply a new blanket license to imported skills.
 
 ## Local Codex installations
 
-All 13 directories under `~/.agents/skills/` link to their canonical directories in this checkout.
+A full installation links each skill under `~/.agents/skills/` to its canonical directory in this checkout.
 Existing compatibility paths under `~/.codex/skills/` also link here.
 Edit files in this checkout. The symlinks expose those edits to local Codex without another copy step.
 Keep this checkout at its current path, or update the symlinks after moving it.
