@@ -5,6 +5,8 @@ description: Build and verify Butler CRM connectors and customer self-serve setu
 
 # Integration factory
 
+For **Fix existing** code changes, follow [publish the fix](#publish-the-fix) before the final handoff.
+
 Continue one factory through setup, CRM API inventory, and connector implementation.
 Locate the Butler checkout from task context.
 Read `src/document_extractor/analysis/integration_factory/README.md` there for helper commands and artifact contracts.
@@ -145,4 +147,29 @@ Mock tests, generated code, an assessment, an enqueue, or a browser navigation a
 Present the code location, checks, local counts, rerun result, measured usage, and remaining limitations after validation.
 Provide a reviewer-accessible aggregate evidence manifest with execution references, hashes, and a restricted location for private artifacts.
 Local paths alone do not give other reviewers access. Keep case values and reusable session material out of the manifest.
-Keep code publication and production rollout outside this stage.
+Discovery validation does not publish code. The coordinator publishes repairs through the procedure below.
+Production rollout remains a separate authorized stage.
+
+## Publish the fix
+
+For an executed repair workflow that changes code, commit the scoped repair, push its branch, and open or update an MR.
+Complete required repository checks before pushing. Follow repository branch, commit, target, and MR conventions.
+Exclude unrelated changes and local validation helpers. Preserve the original validation revision when moving a fix to another base.
+Run relevant checks on the published revision. Do not transfer live-validation claims to changed inputs without the required validation.
+
+Publish a draft MR when required verification remains incomplete. State the blocker and next action in its description.
+An unresolved verification step does not prevent publishing a checked repair for review. Keep its verification evidence and findings unfinished.
+A request limited to an audit or review does not change code or publish repairs. A run with no code change records that it needs no fix commit or MR.
+
+Attach the verification report when one exists, plus key supporting artifacts and screenshots that explain the result.
+If no report exists, attach the observed failure, available verification results, retained checks, blocker, and exact next action.
+Identify its actual phase: setup, preflight, execution, validation, or report generation. Do not invent a failure in another phase.
+Record the missing report explicitly. Its absence does not prevent draft publication or establish verification success.
+Use repository uploads for safe reports, receipts, and check results. Link restricted evidence through the existing access-controlled manifest.
+Keep credentials, sessions, raw case values, and private captures out of uploads and the MR description.
+Local paths alone do not satisfy artifact delivery. Verify uploaded links, the remote commit, MR target, and current diff.
+
+Reuse the aggregate evidence manifest. If none exists, create a private JSON manifest outside Git.
+Record the source SHA, branch, MR URL, artifact URLs, hashes, and verification limits in that manifest.
+Retain its location in the final handoff so a later workflow can find publication evidence.
+Include the MR URL and verification limits in the final handoff. Publication does not complete verification or authorize merging or deployment.
