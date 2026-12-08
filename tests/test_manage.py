@@ -11,16 +11,17 @@ SPEC.loader.exec_module(manage)
 
 
 class InstallTests(unittest.TestCase):
-    def test_crm_selection_installs_transitive_dependencies_once(self):
+    def test_crm_profile_installs_dependency_once(self):
         with tempfile.TemporaryDirectory() as temporary:
             destination = Path(temporary) / "installed"
+            requested = manage.profile_skills(ROOT, "crm")
             manage.install(
                 ROOT, manage.load_catalog(ROOT),
-                ["integration-factory", "crm-api-inventory"], destination,
+                [*requested, "reverse-engineer-anything"], destination,
             )
             self.assertEqual(
                 {path.name for path in destination.iterdir()},
-                {"integration-factory", "crm-api-inventory", "reverse-engineer-anything"},
+                {"crm-api-inventory", "reverse-engineer-anything"},
             )
             for path in destination.iterdir():
                 self.assertTrue(path.is_symlink())

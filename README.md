@@ -1,6 +1,6 @@
 # Kaushik's skills
 
-Private personal collection of 14 agent skills.
+Private personal collection of 13 agent skills.
 Each skill has one directory under `skills/<name>/`, including its references, scripts, and assets.
 The initial import preserved all 90 skill files. Later commits record changes to these canonical files.
 
@@ -14,7 +14,6 @@ The initial import preserved all 90 skill files. Later commits record changes to
 | Engineering | [stacked-mrs](skills/stacked-mrs/SKILL.md) | Create and maintain stacked Butler merge requests. |
 | Engineering | [reverse-engineer-anything](skills/reverse-engineer-anything/SKILL.md) | Inspect packaged apps, artifacts, and runtimes through REA. |
 | CRM | [crm-api-inventory](skills/crm-api-inventory/SKILL.md) | Discover CRM APIs, objects, and fields. |
-| CRM | [integration-factory](skills/integration-factory/SKILL.md) | Build and verify Butler CRM integrations. |
 | Communication | [kaushik-replies](skills/kaushik-replies/SKILL.md) | Draft replies and comments in Kaushik's voice. |
 | Communication | [slack-triage-monitor](skills/slack-triage-monitor/SKILL.md) | Triage Slack asks and prepare attached drafts. |
 | Presentation | [response-design](skills/response-design/SKILL.md) | Choose answer formats and visual layouts. |
@@ -37,9 +36,9 @@ Profiles belong to this repository's installer. They are not native Codex config
 
 | Profile | Selected skills | Added dependencies |
 |---|---|---|
-| `all` | All 14 skills | Already included |
+| `all` | All 13 skills | Already included |
 | `engineering` | `adhd`, `aws-sso-prodoperator`, `review-mr`, `stacked-mrs` | None |
-| `crm` | `integration-factory` | `crm-api-inventory`, `reverse-engineer-anything` |
+| `crm` | `crm-api-inventory` | `reverse-engineer-anything` |
 | `communication` | `slack-triage-monitor` | `kaushik-replies` |
 | `presentation` | `response-design`, `extract-taste` | `dynamic-visual-reply` |
 
@@ -86,7 +85,7 @@ The private `internal-skills` repository supplied `review-mr`.
 The ADHD and REA entries retain their upstream source links.
 
 Edit canonical skills here, validate the change, and commit it.
-This repository is the source of truth for all 14 local Codex skills, including `review-mr`.
+This repository is the source of truth for all 13 local Codex skills, including `review-mr`.
 The `internal-skills` repository records the historical source for that import.
 Preserve third-party notices. This collection does not apply a new blanket license to imported skills.
 
@@ -109,7 +108,6 @@ The import preserves existing behavior, including these known constraints:
 - `slack-triage-monitor` contains laptop-specific paths for its state, scripts, Butler checkout, and reports.
 - `delete-all-matters` references local API documentation. Its script command uses the directory containing the loaded skill.
 - `adhd` references `SOURCE-SPEC.md`, which the installed source does not contain.
-- The integration factory production rollout reference has a location-dependent link. Resolve `docs/anchor-workflow-pins.md` from the Butler checkout.
 - REA, Anchor, Slack, GitLab, and other service requirements need separate setup. Installing instructions does not provide those tools or credentials.
 
 Keep credentials, raw evidence, runtime databases, reports, and drafts outside Git.
