@@ -1,4 +1,4 @@
 interface:
   display_name: "Integration Factory"
-  short_description: "Build CRM setup and verify integrations"
-  default_prompt: "Use $integration-factory to build CRM connectors, verify raw case data after a build or standalone, or continue setup, sync, and authorized production rollout."
+  short_description: "Connect, start, continue, or fix CRM integrations"
+  default_prompt: "Use $integration-factory to connect a CRM through credential setup, or ask whether I want to start fresh, continue an existing integration, or fix an existing integration, then run that workflow."

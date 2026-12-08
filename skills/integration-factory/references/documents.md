@@ -79,6 +79,8 @@ For each entry point, observe the attached dump and the document run requested b
 Verify that a superseded run or a changed matter link cannot start document sync.
 Verify job and matter identity, confirmed downloads, and stored originals using the checks below.
 Verify activation's downloaded originals before testing Resync. Retain distinct runs to prove the second invocation started fresh work.
+Wait until the document job leaves `WAITING_FOR_CHILDREN` before requesting the next run.
+A download receipt can pass while downstream processing still prevents a fresh Resync job.
 Record whether binary verification used live source data or a fixture.
 
 ## Verify first sync and rerun

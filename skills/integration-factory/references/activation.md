@@ -1,8 +1,17 @@
 # Activate and resync matters with case dumps only
 
-Use this stage for requested activation or resync after successful inactive discovery.
+Use this stage for requested activation, resync, or repairs to an existing case-dump connector.
 Read the factory README for helper commands and the typed execution contract.
 Keep the discovery stage's eligibility, identity, transport, and tenant guarantees.
+
+For repairs to active matters, use ordinary resync even when a discovery receipt exists. Do not reactivate them.
+Preserve their first-activation timestamps and actors, including legacy `inactive=NULL` rows.
+For active-target repairs or targets without discovery receipts, use the [standalone resync contract](case-data-verification.md#continue-the-same-integration).
+Validate explicit local targets, source identities, tenant evidence, ordinary resync jobs, and committed readback with that existing contract.
+Retain existing discovery receipts as provenance. Their presence does not require another activation.
+Direct resync receipts do not establish discovery or complete activation of inactive matters.
+Use the initialization, `activation validate-local` command, and activation completion criteria below for activation of inactive discovered targets.
+For direct resync, use `RawDataValidationPlan` with `validate_local_activation` directly. Never fabricate discovery artifacts.
 
 ## Bind the stage
 
@@ -23,6 +32,9 @@ Distinguish an observed empty collection from a failed, inaccessible, or omitted
 List operations with verified successful empty-response semantics in `no_content_operation_ids`.
 The evidence must show HTTP 200 or 204, zero response bytes, and a complete response body.
 Retain their no-content status and complete-body evidence. Do not describe a missing body as observed JSON null.
+Declare native HTML reads in `html_operation_ids`, within the case-data selection and disjoint from no-content operations.
+Require HTTP 200, HTML or XHTML media, positive bytes, `body_complete: true`, and `truncated: false`.
+Retain the original `NON_JSON` classification. Keep all ordinary read, replay, matter-binding, and pagination evidence.
 Empty-response evidence does not establish the shape or pagination of populated data.
 Disclose empty-only sections and request inventory follow-up before supporting their populated forms.
 Record evidence for optional resources and any exclusions that define the requested dump.
@@ -67,7 +79,7 @@ Check skipped and failed IDs. A missing discovered row must not produce a hidden
 `case_dump_only` identifies hidden loader matters. It is not an activation option and must not hide selected matters.
 A `CPExternalMatter` object or its structured fields alone does not prove raw-dump storage and attachment.
 
-Use the ordinary activation service and raw-data resync entry point.
+Use the ordinary activation service for selected inactive targets. Use the raw-data resync entry point for active targets.
 Keep provider fetch, storage, and parsing code in runtime-shipped integration and ingest modules.
 The local validation command invokes and observes these paths. It must not implement another activation or attachment transaction.
 Verify the localhost destination, organization, provider, selected row IDs, and storage destination before writes.
@@ -134,7 +146,8 @@ Keep case values, storage contents, and reusable sessions outside Git and aggreg
 Capture guarded local snapshots before and after the completed invocation.
 Schema-version-2 snapshots cover all selected-provider matter rows, including deleted history, and whole-organization access, document, folder, and settings fingerprints.
 They fingerprint non-raw-data jobs and runs separately from typed `raw_data_jobs` and `raw_data_runs` observations.
-Run `activation validate-local` with the exact input artifacts, source files, configuration, execution record, and snapshots.
+For inactive discovered targets and their validation resync, run `activation validate-local` with the exact artifacts, source, configuration, execution record, and snapshots.
+For direct resync, retain the `validate_local_activation` receipt from its `RawDataValidationPlan` instead.
 Retain each selected case's source output and normalized dump at the execution record's absolute paths.
 Record its `source_operation_ids`, `dump_sha256`, and `source_execution` from actual execution.
 Bind each case to its actual `job_id` and fresh `job_run_id`.
@@ -174,8 +187,13 @@ Run development-helper tests locally. Their exclusion from normal CI is intentio
 Run both codegen commands if public DTOs or enums change.
 Validate the canonical and installed skill, then use the README's independent forward-test workflow when warranted.
 
-Completion requires normal activation and resync execution, completed raw-data jobs, active rows, readable dumps, and successful validation.
+Inactive discovered targets require normal activation and resync, completed raw-data jobs, active rows, readable dumps, and successful validation.
+Active-target repairs require ordinary resync and successful validation with unchanged first-activation metadata. They do not require activation.
 After building or changing the case-dump connector, continue with [case-data verification](case-data-verification.md) on an independent random sample.
+This requirement includes top-level repairs without a continuation caller or discovery receipts.
+When the workflow coordinator or raw-case continuation dispatches this stage, return activation or direct resync validation receipts to that caller first.
+Do not select or execute independent verification inside the nested repair action.
+The caller dispatches `rerun_verification` after all required repair and sampling dependencies complete.
 Add these implementation and validation cases to the development-case exclusions before selecting that sample.
 Keep semantic case-data completeness and transport verification independently reviewable. The receipt does not establish them automatically.
 Test the connector's mapping from provider output to the selected case, including rejection of another case's output.

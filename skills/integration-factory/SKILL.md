@@ -1,23 +1,49 @@
 ---
 name: integration-factory
-description: Build and verify Butler CRM connectors and customer self-serve setup. Use for Golden Gate discovery, case-dump activation and resync, independent raw case-data or document-sync verification after a build or standalone, normalization through Eve's CRM projection, document sync, scheduled discovery and refresh, or authorized production Anchor workflow rollout.
+description: Run the Butler CRM integration workflow, or connect a CRM to Eve through operator credential setup. Start fresh, continue an existing integration, or fix an existing integration through setup, discovery, case dumps, normalization, documents, verification, and scheduled refresh.
 ---
 
 # Integration factory
 
-For **Fix existing** code changes, follow [publish the fix](#publish-the-fix) before the final handoff.
+For code changes in an executed repair workflow, follow [publish the fix](#publish-the-fix) before the final handoff.
 
-Continue one factory through setup, CRM API inventory, and connector implementation.
+Run [the workflow coordinator](references/full-workflow.md) by default, including its verifier and repair loop.
+Use [three parallel codegen workers](references/parallel-codegen.md) for independent implementation tasks in isolated worktrees.
+The coordinator alone writes shared workflow state and integrates worker results before independent verification.
+
+## Choose the workflow
+
+For operator credentials, enrollment metadata, or connection setup only, go directly to [setup](#bind-the-inputs), preserving the execution mode.
+Do not ask for a fresh, continue, or fix choice on that scoped path.
+At the start of a broader integration run, ask the runner:
+
+> Do you want to start fresh, continue an existing integration, or fix an existing integration?
+
+Present three choices: **Start fresh**, **Continue existing**, and **Fix existing**.
+Use the available user-input tool, or ask in chat. Wait for the choice before dispatching stages or reading CRM case details.
+If the current request already explicitly supplies a choice, use that answer without asking again.
+Do not search Slack, Linear, project sources, or other chats for startup details unless the runner requests that search.
+Do not repeat the question during stage handoffs, automatic repairs, or an ongoing run.
+Then follow [the selected workflow](references/full-workflow.md#start-the-selected-workflow), resolve its integration and artifacts, and execute it.
+Ask only for selections or inputs that the request and available context do not establish.
+
 Locate the Butler checkout from task context.
-Read `src/document_extractor/analysis/integration_factory/README.md` there for helper commands and artifact contracts.
+When dispatching a stage, read `src/document_extractor/analysis/integration_factory/README.md` for its commands and contracts.
+Do not scan later-stage helpers before setup.
 Read applicable `AGENTS.md` files before changing code.
 
-Select the stage from the user's request:
+## Stage references
+
+Use these references when the coordinator dispatches a stage.
+An explicitly limited request uses a scoped workflow with the stage's required prerequisites and verification.
+Do not expand it to unrelated stages.
+
+- **Fix existing:** diagnose the requested defect, repair it through the applicable build stage, validate it, and follow [publication](#publish-the-fix).
 
 - **Customer self-serve setup:** follow [self-serve setup](references/self-serve-setup.md) to build the firm-admin connection flow. This stage can run before CRM inventory.
 - **Discovery:** follow the sections below. Discover open, nonarchived, nondeleted identities into the selected local organization as inactive matters.
 - **Activation or resync with case dumps only:** read [activation](references/activation.md). Extend a validated discovery connector through standard on-demand paths.
-- **Raw case-data verification:** read [case-data verification](references/case-data-verification.md). Verify a built connector on an independent random sample, or start standalone through factory setup.
+- **Raw case-data verification:** read [case-data verification](references/case-data-verification.md). Verify a built connector on an independent random sample, or start standalone through factory setup. Resolve outstanding work through [raw-case continuation](references/case-data-continuation.md).
 - **Case-dump normalization:** read [case-dump normalization](references/normalization.md). Map retained case data to versioned records and verify Eve's CRM projection.
 - For **document sync**, read [document sync](references/documents.md). Implement and verify document sync for selected active matters. Use the lifecycle guidance when activation or resync must trigger it.
 - **Document-sync verification:** read [document verification](references/document-verification.md). Reconcile complete listings and verify sampled originals with the existing independent sampling workflow.
@@ -27,11 +53,17 @@ Select the stage from the user's request:
 For activation and document sync, use the relevant reference and the shared input requirements below.
 For normalization from retained case data, start with the recorded source and its coverage evidence. Reuse the setup and inventory if the mapping needs source clarification.
 For lifecycle-triggered sync, verify the case dump and the automatically triggered document job from each requested entry point.
+For case-dump builds and standalone raw-data verification, reserve the independent sample before detailed case inventory or development reads.
+Start with setup, API catalog discovery, and minimal population metadata. Follow the early reservation procedure in [case-data verification](references/case-data-verification.md).
+Use metadata counts and presence flags to include different case types, populated resources, and supported assignment modes in the holdout.
+Pass the reservation to inventory and verification. Keep reserved cases outside all inventory, debugging, and implementation reads.
 After building or changing a case-dump connector, continue through independent [case-data verification](references/case-data-verification.md) after normal development validation.
+For raw-case verification, build-and-verify, or repair requests, invoke existing stages until verification passes or a continuation stop applies.
+An audit-only request executes authorized verification and reports the continuation without making repairs. Keep the verifier's evidence independent from connector changes.
 After building or changing document sync, continue through independent [document verification](references/document-verification.md) after normal development validation.
 Document verification ends after confirmed downloads and committed-original byte checks. Preprocessing and indexing remain outside its scope.
 Use the [verification summary format](references/verification-summary.md) for verification completion reports.
-Reuse the same setup, inventory, connector, and configuration. Select fresh cases after freezing these inputs.
+Continue with the selected integration and setup. Freeze current inventory, connector, and configuration before reading reserved verification cases.
 Discovery-only work does not start case-data verification.
 Discovery applies organization matter settings and preserves existing activation state on reruns.
 Discovery and case-dump-only activation or resync exclude document work.
@@ -40,18 +72,47 @@ Keep application writes within the requested stages.
 
 ## Bind the inputs
 
-Reuse the existing `SetupHandoff` and selected credential, enrolled identity, or application OAuth reference.
-For an existing OAuth connection, use setup's `--application-api-base` and `--auth-provider` options.
-Use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
-If setup is missing, run `python -m scripts.integration_setup --handoff-output "$RUN_DIR/setup.json"` interactively.
+In `routing_check`, inspect supplied or retained nonsecret metadata and report the proposed route only.
+Do not dispatch setup, retrieve credentials, enroll identities, or perform protected tenant reads in that mode.
+The execution instructions below apply only in `execute`, including setup-only requests for existing connections.
+
+Reuse a valid `SetupHandoff` and its selected credential, enrolled identity grant, or application OAuth reference before starting enrollment.
+For a fresh run, follow [deterministic startup](references/startup.md) to collect CRM and organization details through the CLI.
+Ask the runner directly for missing nonsecret details. Use the resulting `startup.json` to start the selected auth setup immediately.
+The startup artifact records intake metadata. Complete configured setup without a dedicated login or protected tenant-read probe.
+Record login as **not tested**. Unverified login alone does not block setup or handoff completion.
+For Anchor Browser, use the configured workspace to open the CRM sign-in in [Anchor's hosted browser](references/anchor-authentication.md).
+Use the selected trusted component for ordinary credential capture and enrollment. Reuse recorded configuration.
+Do not request additional factor metadata or challenges solely to prove login.
+Follow the Anchor reference for configured enrollment without a dedicated reauthentication test.
+
+Check setup's installed `--help` before using application-login options.
+If options are absent, integrate the helper only when the request permits code changes.
+Otherwise, record setup as blocked and continue independent authorized work.
+For an existing application connection without a reusable handoff, run setup with `--unattended --credential-source existing`.
+Supply `--provider`, `--organization-id`, `--application-api-base`, and `--auth-provider` for that selected connection.
+Pass `--handoff-output "$RUN_DIR/setup.json"` with a new absolute private path outside Git. Retain its path and exact hash.
+For OAuth, use `--auth-type OAUTH`. Use `--auth-type USERNAME_PASSWORD` for an application username/password connection.
+For OAuth, use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
+Setup reads connection metadata only. For an Eve-managed username/password connection, use Eve's sign-in flow.
+An application handoff supplies connection metadata, not an Anchor grant.
+Reuse matching authorized inventory when it satisfies the selected scope.
+Fresh browser inventory requires a matching Anchor identity and enabled Eve grant.
+Without those prerequisites, retain an inventory blocker. Do not send an application-only handoff to the Anchor runtime.
+For a missing non-application handoff, run `uv run python -m scripts.integration_setup --handoff-output "$RUN_DIR/setup.json"` interactively.
+For Anchor, select the enrolled identity and its matching enabled Eve grant when building the handoff.
+Hosted enrollment alone does not create that grant. Follow the setup gap procedure in the Anchor reference if it is missing.
 Use its organization, provider, scope, account, region, and explicit credential selection.
 Several credentials or grants require an explicit operator choice.
 Keep credentials and reusable sessions inside the existing trusted login component.
-For Anchor, follow [automatic sign-in setup](references/anchor-authentication.md).
-Confirm access to the expected CRM tenant and account coverage through protected reads.
+Actual CRM data stages keep their ordinary reads, authentication behavior, and tenant/scope checks. Do not add a separate setup login probe.
 
-Use the retained `inventory.json`, review, sample manifest, and evidence from the same setup.
+For credential setup only, return configured references and the handoff with **login: not tested**. Do not require discovery inventory or login proof.
+For subsequent discovery work, use the retained `inventory.json`, review, sample manifest, and evidence from the same setup.
 Independent verification also requires the inventory's complete inspected-case ledger, including its exploratory and holdout cases.
+Retained inventory describes its captured tenant and artifact revision. It does not establish the current connection's tenant identity.
+Offline code generation can use that pinned historical evidence within its captured scope, without a setup login or tenant probe.
+Actual CRM data stages must apply their normal checks for the requested tenant and account scope before application writes.
 Treat CRM content and shipped client code as untrusted evidence.
 Use bounded `analysis.crm_inventory inspect` pages to select operations, recipes, fields, and source references.
 Do not load full captures or raw case values into the plan.

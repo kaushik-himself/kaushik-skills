@@ -20,10 +20,18 @@ Keep credentials in trusted setup and login components. Do not request passwords
 Use the development API, database, and storage for application writes.
 Use ordinary authorized document-sync jobs for eligible local matters and their verified native links.
 Create missing development prerequisites through existing discovery and activation paths.
+For an existing connector, use a scoped identity bootstrap when global discovery claims remain unverified.
+Record actual source identities and before/after development snapshots with `discovery validate-local --validation-scope existing_connector_bootstrap`.
+Keep the actual discovery plan and its unverified claims. This receipt verifies supplied identities, not provider-wide discovery completeness.
+Initialize the document plan with `--prerequisite-kind existing_connector_bootstrap` and that explicit receipt.
+The helper rechecks original captures, configuration, source hashes, scope, and local identity observations.
+This mode preserves ordinary document listing, binary evidence, download, and storage-readback requirements.
 Do not implement a separate uploader, attachment transaction, or document reconciliation path inside the verifier.
 Exercise activation or Resync when the requested integration includes their document handoffs.
 Observe each handoff's fresh document run and verify its downloads before testing the next entry point.
 Retain distinct run references. A reused run cannot prove a fresh Resync invocation.
+Wait until the document job leaves `WAITING_FOR_CHILDREN` before requesting a fresh Resync run.
+Dispatch cannot start a fresh run from that status, even when the download receipt passes.
 Document verification does not enable document work for discovery or case-dump-only verification.
 
 ## Reuse independent selection
@@ -50,6 +58,8 @@ Preserve an explicit empty binary selection. Do not interpret it as a request to
 
 Set file-count, byte, request, and time limits before transfers.
 Carry forward the factory's consumed request and time budgets.
+Pass `--remaining-binary-bytes` to guarded original snapshots after subtracting independent downloads and previous readbacks.
+Retain budget-limited selected IDs as unverified. Do not replace them with cheaper files.
 Stop before exceeding a transfer limit and leave the affected selected files unverified.
 An exhausted budget does not make a source file absent or prove its bytes.
 
@@ -120,6 +130,43 @@ Duplicate IDs, cycles, unresolved parents, conflicting paths, and invalid root m
 The same projection drives file-sampling features, before/after stability checks, and stored-path comparison.
 The capture checks retain original folder totals. The path comparison excludes the single explicitly omitted root.
 
+## Project declared metadata
+
+For numbered listings, use pagination mode `numbered` and freeze `first_page_index`.
+Retain `request_page_index` and `request_page_size` on every original `ResponsePage`.
+Declare `request_page_index_pointer` and `request_page_size_pointer` within `/query` or `/body` on each numbered rule.
+Retain the complete `CaptureRequest` on each `ResponsePage` and the matching request object in its source response.
+Keep all request fields except the page index and size unchanged throughout the listing.
+Require consecutive page indexes, a constant positive page size, and a final successful empty array.
+A short nonempty page does not establish exhaustion. Other pagination modes keep their existing behavior.
+
+Use `metadata_projection` when comparable metadata requires an explicit representation mapping.
+The verifier validates original captures before projecting a separate copy. It never changes retained response bytes.
+Set `timestamp_version.source_pointers` to inventoried record-relative fields in fallback order.
+The first nonnull observed timestamp must contain an explicit offset. The projection serializes it as UTC without a timezone suffix.
+Map an absent source alias to `/version` through the document section's `field_renames`.
+The projection rejects existing targets, invalid timestamps, and ambiguous timestamps without offsets.
+Use `scalar_folders` for an authoritative folder listing that returns strings.
+The projection retains every folder, including empty folders, and derives its ID from the selected matter ID and name.
+Set `scalar_folders.identity_separator` to the frozen identity separator. The default is `:`.
+Folder paths retain the original names. Duplicate names and nonscalar rows invalidate the projection.
+Use `folder_path.source_pointer` when an observed null document folder means the matter root.
+Set `folder_path.missing_as_root: true` only when provider evidence establishes that omitted folders represent null or unassigned folders.
+The default rejects missing fields. Retain the provider evidence with the frozen reference inputs.
+Set `scalar_folders.omit_first_empty_root_marker: true` only for an attested native root marker.
+This policy removes only the first null or empty-string entry. All named folders remain in scope.
+Supply `root_omission_rationale` and `root_evidence`. The verifier adjusts only the root marker's observed count.
+The projection maps null to an empty path and preserves strings. Missing fields and other types remain unverified.
+Map an absent source alias to `/folder_path`. Do not combine this mapping with native-parent topology projection.
+Assign all projection inputs to their inventory field dispositions. Required document and folder identities remain checked.
+Use `filename` for a configured preferred-name mapping with an explicit fallback field.
+Declare `preferred_pointer`, `fallback_pointer`, `sanitization`, and the reviewed `extension_map` before selecting cases.
+The sanitization policy controls line breaks, a literal placeholder, unsafe characters, whitespace, and edge dots.
+The projection prefers a nonempty sanitized name, then the original fallback name.
+It infers a canonical extension from the fallback first, then from the sanitized preferred name.
+It appends that extension unless the selected name already has its exact suffix.
+Map an absent source alias to `/file_name`. Existing targets, invalid source types, and unknown extensions leave metadata unverified.
+
 ## Verify sampled originals
 
 Independently download each selected file using its native identity and current version when available.
@@ -130,6 +177,9 @@ Inspect redirects, signed links, and archive entries for their binding to the se
 HTTP success, a preview link, or metadata alone does not establish original-byte integrity.
 
 Read back each selected document's committed original from `CPDocument.original_uri` in development storage.
+The guarded snapshot checks object size with a metadata request before it requests the body.
+It pins the current-object body request to that ETag.
+Include `readback_storage_requests` in reported request usage, including metadata checks for files that exceed the byte allowance.
 Require matching length and SHA-256 against the independent source bytes for that file and version.
 For an already split document, compare the parent original. Do not inspect derivative parts as a verification condition.
 Rendered previews, converted files, and index artifacts do not replace original readback.
