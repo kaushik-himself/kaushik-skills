@@ -94,6 +94,10 @@ Supply `--provider`, `--organization-id`, `--application-api-base`, and `--auth-
 Pass `--handoff-output "$RUN_DIR/setup.json"` with a new absolute private path outside Git. Retain its path and exact hash.
 For OAuth, use `--auth-type OAUTH`. Use `--auth-type USERNAME_PASSWORD` for an application username/password connection.
 For OAuth, use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
+For an existing firm's connection, point any loopback tunnel at the deployed application that owns that connection.
+Use a local application only for a connection that it owns. A loopback URL alone does not identify the owning environment.
+Never copy or refresh that connection's tokens in a local CLI, inventory reader, or another application.
+Use the owning application's supported reader or token interface. If none exists, record a reader blocker.
 Setup reads connection metadata only. For an Eve-managed username/password connection, use Eve's sign-in flow.
 An application handoff supplies connection metadata, not an Anchor grant.
 Reuse matching authorized inventory when it satisfies the selected scope.
@@ -223,6 +227,8 @@ An unresolved verification step does not prevent publishing a checked repair for
 A request limited to an audit or review does not change code or publish repairs. A run with no code change records that it needs no fix commit or MR.
 
 Attach the verification report when one exists, plus key supporting artifacts and screenshots that explain the result.
+Use synthetic data or verified redaction for screenshots included in repository uploads or the MR description.
+Keep screenshots with real client or case data in restricted storage and link them through the access-controlled manifest.
 If no report exists, attach the observed failure, available verification results, retained checks, blocker, and exact next action.
 Identify its actual phase: setup, preflight, execution, validation, or report generation. Do not invent a failure in another phase.
 Record the missing report explicitly. Its absence does not prevent draft publication or establish verification success.
