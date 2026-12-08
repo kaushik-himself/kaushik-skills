@@ -93,11 +93,10 @@ For an existing application connection without a reusable handoff, run setup wit
 Supply `--provider`, `--organization-id`, `--application-api-base`, and `--auth-provider` for that selected connection.
 Pass `--handoff-output "$RUN_DIR/setup.json"` with a new absolute private path outside Git. Retain its path and exact hash.
 For OAuth, use `--auth-type OAUTH`. Use `--auth-type USERNAME_PASSWORD` for an application username/password connection.
-For OAuth, use the trusted application's token issuer for CRM reads. Keep refresh credentials in that application.
 For an existing firm's connection, point any loopback tunnel at the deployed application that owns that connection.
 Use a local application only for a connection that it owns. A loopback URL alone does not identify the owning environment.
-Never copy or refresh that connection's tokens in a local CLI, inventory reader, or another application.
-Use the owning application's supported reader or token interface. If none exists, record a reader blocker.
+Keep access and refresh tokens inside the owning application. Do not copy or refresh them in another application or local process.
+Use an existing organization-scoped source reader inside the owning application. If none exists, report the reader gap without exporting tokens.
 Setup reads connection metadata only. For an Eve-managed username/password connection, use Eve's sign-in flow.
 An application handoff supplies connection metadata, not an Anchor grant.
 Reuse matching authorized inventory when it satisfies the selected scope.

@@ -38,7 +38,9 @@ Select among existing credentials or enrolled identities explicitly.
 For an existing application OAuth connection, use unattended setup with the selected provider, organization, and auth provider.
 For an application username/password connection, select the same metadata and pass `--auth-type USERNAME_PASSWORD`.
 Pass `--application-api-base` through a trusted loopback connection. Setup verifies application metadata without exporting credentials.
-For OAuth, use the trusted token issuer for source reads. Keep refresh credentials in its existing auth component.
+For OAuth, point the loopback tunnel at the application environment that owns the selected connection.
+Use an existing organization-scoped source reader inside that application. If none exists, report the reader gap.
+Keep access and refresh tokens there. Do not copy or refresh them in another application or local process.
 Use the application's ordinary auth component for username/password credentials. Keep values out of handoffs and evidence artifacts.
 Verify authentication and the CRM tenant before inventory or case reads.
 Use the same provider and organization through setup, inventory, selection, and verification.
