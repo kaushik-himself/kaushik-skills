@@ -1,6 +1,6 @@
 ---
 name: stacked-mrs
-description: Use when creating, modifying, or merging stacked MRs in this GitLab monorepo (butlerinc/butler). Covers branch naming, git-spice stack management, glab MR creation with project conventions, retargeting after merge, and parallel agent work across stack layers.
+description: Create, modify, or merge stacked GitLab MRs in butlerinc/butler. Covers git-spice, glab, fast landing of large stacks with GitLab merge trains, and parallel work across stack layers.
 ---
 
 # Stacked MRs
@@ -74,18 +74,17 @@ gs stack restack                    # rebases mr3, mr4, ... automatically
 gs stack submit                     # force-pushes all, updates MRs
 ```
 
-### 3. Merging the Stack (After MR1 Merges)
+### 3. Merging the Stack
 
-When MR1 merges into master:
+For large reviewed stacks, use the [merge train workflow](references/merge-trains.md) to run eligible layers' pipelines in parallel and land them in order on `master`. Keep the existing MRs and required checks. Queue layers together only when each carries its own reviewed change and can safely land if another entry drops out. Use the bottom-up workflow for layers that need a predecessor to land first.
+
+For a small stack, record the child's original diff base and head, then merge the lowest eligible MR into `master` through GitLab and wait for it to land. Butler squash-merges, so the child can still contain the old parent commits. Restack the child to move only its own changes onto `master`. If any layers were already prepared or queued for the train, use the [scoped fallback](references/merge-trains.md#handle-hard-dependencies) for the waiting MR.
 
 ```bash
-# Retarget MR2 to master
-gs branch onto master feat/my-feature-mr2
-
-gs stack submit   # updates MR2's target branch in GitLab
+git switch feat/my-feature-mr2 && gs repo sync --restack
 ```
 
-Repeat for each MR as the one below it merges.
+Check that git-spice now shows `master` as the child's base before running `gs stack submit`. If git-spice does not recognize the merged MR, use the [scoped fallback](references/merge-trains.md#handle-hard-dependencies) with the child's original reviewed diff. Verify that the published MR targets `master` and its diff contains only its own changes. Recheck approvals and CI for the published head. Repeat bottom-up.
 
 ### 4. Checking Stack State
 
