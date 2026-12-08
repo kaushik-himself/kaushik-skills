@@ -1,6 +1,6 @@
 # Kaushik's skills
 
-Private personal collection of 13 agent skills.
+Private personal collection of 12 agent skills.
 Each skill has one directory under `skills/<name>/`, including its references, scripts, and assets.
 The initial import preserved all 90 skill files. Later commits record changes to these canonical files.
 
@@ -13,7 +13,6 @@ The initial import preserved all 90 skill files. Later commits record changes to
 | Engineering | [review-mr](skills/review-mr/SKILL.md) | Review GitLab merge requests, discussions, and CI. |
 | Engineering | [stacked-mrs](skills/stacked-mrs/SKILL.md) | Create and maintain stacked Butler merge requests. |
 | Engineering | [reverse-engineer-anything](skills/reverse-engineer-anything/SKILL.md) | Inspect packaged apps, artifacts, and runtimes through REA. |
-| CRM | [crm-api-inventory](skills/crm-api-inventory/SKILL.md) | Discover CRM APIs, objects, and fields. |
 | Communication | [kaushik-replies](skills/kaushik-replies/SKILL.md) | Draft replies and comments in Kaushik's voice. |
 | Communication | [slack-triage-monitor](skills/slack-triage-monitor/SKILL.md) | Triage Slack asks and prepare attached drafts. |
 | Presentation | [response-design](skills/response-design/SKILL.md) | Choose answer formats and visual layouts. |
@@ -36,9 +35,8 @@ Profiles belong to this repository's installer. They are not native Codex config
 
 | Profile | Selected skills | Added dependencies |
 |---|---|---|
-| `all` | All 13 skills | Already included |
+| `all` | All 12 skills | Already included |
 | `engineering` | `adhd`, `aws-sso-prodoperator`, `review-mr`, `stacked-mrs` | None |
-| `crm` | `crm-api-inventory` | `reverse-engineer-anything` |
 | `communication` | `slack-triage-monitor` | `kaushik-replies` |
 | `presentation` | `response-design`, `extract-taste` | `dynamic-visual-reply` |
 
@@ -56,7 +54,7 @@ python3 scripts/manage.py validate --check-import
 Preview a local installation with `--dry-run`:
 
 ```bash
-python3 scripts/manage.py install --profile crm --dest ~/.agents/skills --dry-run
+python3 scripts/manage.py install --profile communication --dest ~/.agents/skills --dry-run
 ```
 
 Run the same command without `--dry-run` only when you want to install that subset.
@@ -85,7 +83,7 @@ The private `internal-skills` repository supplied `review-mr`.
 The ADHD and REA entries retain their upstream source links.
 
 Edit canonical skills here, validate the change, and commit it.
-This repository is the source of truth for all 13 local Codex skills, including `review-mr`.
+This repository is the source of truth for all 12 local Codex skills, including `review-mr`.
 The `internal-skills` repository records the historical source for that import.
 Preserve third-party notices. This collection does not apply a new blanket license to imported skills.
 

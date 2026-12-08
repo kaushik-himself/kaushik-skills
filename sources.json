@@ -42,35 +42,6 @@
         }
       ]
     },
-    "crm-api-inventory": {
-      "category": "crm",
-      "summary": "Discover CRM APIs, objects, and fields.",
-      "requires_skills": [
-        "reverse-engineer-anything"
-      ],
-      "requirements": [
-        "Butler checkout",
-        "Anchor Browser access",
-        "Compatible REA tools"
-      ],
-      "imported_from": ".codex/skills/crm-api-inventory",
-      "source_repository": null,
-      "upstream": null,
-      "import_files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "659fd296eeb28381d37c5ffa363ffe9526873d87fc7bf0ce46dc52fb6e34ed1b"
-        },
-        {
-          "path": "references/prerequisites.md",
-          "sha256": "894ab3d50de923c5b72f27eed9d1df08d5aceda3fe42d309ec1cd4667f52fe78"
-        },
-        {
-          "path": "references/review-report.md",
-          "sha256": "ac41a301fc22906d8e01c2fbd4bf1865220a09d7ff2c885149e8f149a4aefd7d"
-        }
-      ]
-    },
     "delete-all-matters": {
       "category": "operations",
       "summary": "Delete matters through the Eve public API.",
