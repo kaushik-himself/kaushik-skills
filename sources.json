@@ -42,28 +42,6 @@
         }
       ]
     },
-    "delete-all-matters": {
-      "category": "operations",
-      "summary": "Delete matters through the Eve public API.",
-      "requires_skills": [],
-      "requirements": [
-        "Eve API access",
-        "Explicit deletion authorization"
-      ],
-      "imported_from": ".codex/skills/delete-all-matters",
-      "source_repository": null,
-      "upstream": null,
-      "import_files": [
-        {
-          "path": "SKILL.md",
-          "sha256": "7f5935db066801c254b852f6826ea2df207182e199ea32ed0d44eaebad6e8f83"
-        },
-        {
-          "path": "delete_matters.py",
-          "sha256": "b78fc70b896965d9a9108f2631122882108fd46a5306b1aeb8b1dfd51e50f414"
-        }
-      ]
-    },
     "dynamic-visual-reply": {
       "category": "presentation",
       "summary": "Render interactive tables, forms, cards, and reviews.",

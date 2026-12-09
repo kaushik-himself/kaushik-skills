@@ -19,7 +19,6 @@ The initial import preserved all 90 skill files. Later commits record changes to
 | Presentation | [dynamic-visual-reply](skills/dynamic-visual-reply/SKILL.md) | Render interactive tables, forms, cards, and reviews. |
 | Presentation | [extract-taste](skills/extract-taste/SKILL.md) | Measure visual references and build editable style canvases. |
 | Hiring | [evaluating-take-home-assignments](skills/evaluating-take-home-assignments/SKILL.md) | Review candidate coding submissions. |
-| Operations | [delete-all-matters](skills/delete-all-matters/SKILL.md) | Delete matters through the Eve public API after authorization. |
 
 ## Structure
 
@@ -104,7 +103,6 @@ It does not change Codex Cloud.
 The import preserves existing behavior, including these known constraints:
 
 - `slack-triage-monitor` contains laptop-specific paths for its state, scripts, Butler checkout, and reports.
-- `delete-all-matters` references local API documentation. Its script command uses the directory containing the loaded skill.
 - `adhd` references `SOURCE-SPEC.md`, which the installed source does not contain.
 - REA, Anchor, Slack, GitLab, and other service requirements need separate setup. Installing instructions does not provide those tools or credentials.
 
