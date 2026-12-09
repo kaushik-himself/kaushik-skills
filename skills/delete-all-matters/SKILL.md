@@ -1,6 +1,6 @@
 ---
 name: delete-all-matters
-description: Use when user wants to delete all matters, bulk-delete matters, clear all matters, wipe matters, reset matters, remove all matters from an Eve org via the public API.
+description: Bulk-delete every matter in an Eve organization through the public API, after the user confirms the environment. Use when the user asks to delete, clear, wipe or reset all matters in an org.
 ---
 
 # Delete All Matters

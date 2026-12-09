@@ -1,20 +1,11 @@
 ---
 name: evaluating-take-home-assignments
-description: Use when evaluating a candidate's take-home coding assignment submission, reviewing interview code exercises, assessing software engineering applicant deliverables, reviewing contractor assignments or code submissions, or evaluating any code written as part of a hiring or contracting evaluation
+description: Evaluate a candidate's or contractor's take-home coding submission. Reads the code, runs its tests and the live app, checks idempotency and edge cases, and produces a scored hiring scorecard. Use for any code written as part of a hiring or contracting evaluation.
 ---
 
 # Evaluating Take-Home Assignments
 
 Structured, repeatable process for evaluating candidate take-home submissions. Produces a consistent scorecard across multiple dimensions, backed by live execution evidence — not just code reading.
-
-## Trigger Examples
-
-- "review this take-home assignment"
-- "evaluate this candidate's submission"
-- "review the contractor assignment in this repo"
-- "assess this code submission for [name]"
-- "look at this interview exercise"
-- "review this GitHub repo" (when context suggests it's a hiring/contracting evaluation)
 
 ## Evaluation Workflow
 
@@ -36,7 +27,7 @@ digraph evaluation {
 
 ### Phase 1: Explore
 
-Launch an Explore agent to map the full submission:
+Map the full submission yourself. A take-home is small enough that a subagent only adds cost:
 - Directory structure and all files
 - Dependencies and language version
 - README quality and setup instructions
@@ -68,12 +59,12 @@ Record: total tests, pass/fail count, execution time, any skipped tests.
 
 ### Phase 4: Live Execution
 
-**Do not skip this.** Run the application against real services if credentials are available.
+Run the application against real services if credentials are available. Bugs often show only at runtime.
 
 **If credentials are missing from the repo** (expected — candidates should not commit secrets):
 1. Check the assignment spec or README for references to API keys, tokens, or credentials
-2. **Ask the user for the credentials before proceeding to Phase 6**
-3. Do NOT produce a final report without live execution — flag it as incomplete
+2. Ask the user for the credentials before proceeding to Phase 6
+3. A report without live execution is incomplete; say so in the report
 
 If the user cannot provide credentials, explicitly mark the Live Execution and Idempotency sections as **"NOT VERIFIED — no credentials available"** in the report rather than silently omitting them.
 

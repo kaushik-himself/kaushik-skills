@@ -38,9 +38,8 @@ Keep all search pages. Deduplicate by channel and original parent timestamp, not
 Filter timestamps locally only after retrieval. Keep asks that arrived during the run for the next overlap.
 
 Do not combine a current-day `after:YYYY-MM-DD` filter with the Unix checkpoint.
-On November 4, that filter returned zero while `on:2026-11-04` returned known mentions.
-Unix `after` with an older date filter worked in the audit. The calendar boundary was the demonstrated fault.
-Prefer explicit day searches so this ambiguity cannot hide current-day messages.
+That filter can return zero results for the current day while an `on:` search returns its messages.
+Use explicit day searches so the calendar boundary cannot hide current-day messages.
 
 Every run covers at least the prior 24 hours, even when a cursor exists.
 The first run and one run per local day sweep the prior seven days.

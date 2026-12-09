@@ -21,12 +21,12 @@ better. Run this gate before Phase 1.
 **Step 1. Explicit invocation check.**
 
 If the user typed `/adhd` or explicitly asked for ADHD mode, "use the
-adhd skill", or "run ADHD on this", **SKIP the rest of this section and go
-straight to Phase 1**. The user opted in. Do not second-guess.
+adhd skill", or "run ADHD on this", skip the rest of this section and go
+straight to Phase 1. The user opted in.
 
 **Step 2. Self-judge (only if Step 1 did not match).**
 
-Ask yourself three questions. If the answer to any is no, ABORT.
+Ask yourself three questions. If the answer to any is no, answer directly.
 
 1. **Open-ended?** Would a senior engineer give multiple viable answers
    here, or is there one canonical answer? If canonical, abort.
@@ -40,7 +40,7 @@ Ask yourself three questions. If the answer to any is no, ABORT.
 
 If all three checks pass, proceed to Phase 1.
 
-If any fails, ABORT and answer the question directly. Optionally append
+If any fails, answer the question directly. Optionally append
 one sentence: *"If you want a wider exploration under parallel cognitive
 frames with explicit trap detection, run `/adhd <your problem>`."*
 
@@ -94,8 +94,8 @@ After all branches return:
    plays", "cache-shaped plays", "batched-window plays", "race-multiple-
    backends plays".
 
-3. **Deepen the top 3.** Rank by weighted score (novelty 0.35 + viability
-   0.40 + fit 0.25), exclude traps, take top 3. For each, spawn one Agent
+3. **Deepen the top 3.** Rank by viability first, then novelty, then fit;
+   exclude traps; take the top 3. For each, spawn one Agent
    call that produces:
    - a 4 to 8 sentence sketch of how the idea works
    - the load-bearing risk
@@ -205,11 +205,3 @@ Claude Code or in batch.
 Code, paper, evals, and contributing guide at
 https://github.com/UditAkhourii/adhd. The skill above gives you the same
 loop inside Claude with no install required.
-
-## Source spec
-
-This skill operationalises a written spec on divergent ideation. The
-original prose is preserved in `SOURCE-SPEC.md` for reference. The
-implementation choices made here (parallel isolated Agent calls,
-mechanical generator/critic split, frame-based branching) follow from
-that spec.
