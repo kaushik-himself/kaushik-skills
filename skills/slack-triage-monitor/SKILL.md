@@ -1,112 +1,121 @@
 ---
 name: slack-triage-monitor
-description: Run Kaushik's scheduled Slack reply-draft triage with fresh workers, verified search coverage, and a shared unresolved-ask ledger. Use for the work-hours, off-hours, and weekend Slack monitors.
+description: Run Kaushik's scheduled Slack reply-draft triage in Antigravity with incremental lookbacks, verified search lanes, active on-call group detection, and a shared SQLite ledger. Use for work-hours, off-hours, and weekend Slack monitors.
 ---
 
 # Slack triage monitor
 
-Read [the triage policy](references/triage-policy.md) completely before each worker run.
-It preserves the user's investigation, voice, report, placement, and draft-only rules.
-The coverage and state rules below replace its old chat-local checkpoint approach.
+Read [the triage policy](references/triage-policy.md) completely before each run.
+It owns investigation depth, Kaushik's voice, persistent Markdown reports, draft placement, and strict draft-only safety.
+The runtime, discovery, and ledger rules below govern execution in Antigravity.
 
-## Controller and worker
+## Fresh-session execution
 
-The scheduled thread is a lightweight controller. Spawn one fresh subagent for each heartbeat.
-Use no inherited conversation history. Supply the automation ID, heartbeat time, this skill path, and the state directory.
-Do not reuse a previous worker. Do not run the investigation in the controller.
-Wait for the worker's result. Keep only coverage status, new draft links, report paths, and blockers.
-If subagents are unavailable, report the execution blocker. Do not advance coverage or silently fall back to the controller.
+Each scheduled automation in Antigravity launches a brand-new conversation (`agentapi new-conversation`, never `--reuse-conversation`).
+Do not rely on chat history for state or checkpoints — all cross-run continuity lives in the local SQLite ledger.
+Read `kaushik-replies`, `review-mr`, and other source-specific skills only when a retained ask actually needs them.
+Do not alter the `/Users/kaushik/Code/butler` checkout; for code investigations, resolve current remote `master` or the exact MR head SHA.
+Allowed local writes are limited to the monitor ledger, compact run evidence JSON, and required Markdown reports. External writes remain attached Slack drafts only.
 
-The worker reads applicable Slack search, Slack messaging, Kaushik reply, and source-specific skills itself.
-Do not alter the Butler checkout. Read-only workers need no worktree.
-The worker may update the local monitor ledger and required reports. External writes remain attached Slack drafts only.
-For code investigations, resolve the current remote master or exact MR revision. Do not assume the local checkout contains current code.
+## Ledger and incremental window
 
-## Reliable coverage
+Resolve the skill directory first and run its helper script (`<skill-dir>/scripts/state.py`).
+The default shared ledger lives at `/Users/kaushik/.local/state/slack-triage/state.sqlite3` (override with `SLACK_TRIAGE_STATE_DIR` or `--db`).
 
-Resolve Slack identity and timezone on every run.
-Use the shared ledger at `/Users/kaushik/.codex/automation-state/slack-triage/state.sqlite3`.
-Run `python3 /Users/kaushik/.codex/skills/slack-triage-monitor/scripts/state.py start <automation-id> <heartbeat-ISO>`.
-If another run holds the lease, stop without claiming a successful scan.
-Use the returned run token for all later ledger commands.
-Renew the lease during long investigations. Release it on completion or failure.
+1. Start the run and acquire the 15-minute lease:
+   `python3 <skill-dir>/scripts/state.py start <schedule-id>`
+   (Pass an explicit ISO timestamp only when backfilling; otherwise `start` uses current UTC time and always clamps `scan_until` to `max(heartbeat, now)`.)
+2. If `status` is `"busy"`, stop immediately without scanning or advancing state.
+3. Use the returned `token` for all later ledger calls (`renew`, `record`, `finish`).
+4. The returned window is strictly incremental since the last pull:
+   - Normal run: `last_success - 5 minutes` (covers Slack search indexing lag and automatically bridges overnight laptop sleep).
+   - Clean ledger cold start: `scan_until - 2 hours` (configurable via `--initial-lookback-minutes`).
+   - Do **not** expand normal runs to 24-hour or 7-day sweeps.
+5. Renew the lease (`state.py renew <token>`) before long investigations and immediately before draft creation. Release it via `state.py finish` on both completion and failure.
 
-Search all IMs, all group DMs, and direct channel/thread mentions as separate lanes.
-Use explicit `on:YYYY-MM-DD` searches for every local calendar day touched by the returned coverage interval.
-Include bot messages in discovery, then distinguish human asks routed by bots from automated notifications.
-Keep all search pages. Deduplicate by channel and original parent timestamp, not by keyword or message text.
-Filter timestamps locally only after retrieval. Keep asks that arrived during the run for the next overlap.
+## Verified discovery lanes (Antigravity)
 
-Do not combine a current-day `after:YYYY-MM-DD` filter with the Unix checkpoint.
-That filter can return zero results for the current day while an `on:` search returns its messages.
-Use explicit day searches so the calendar boundary cannot hide current-day messages.
+Use the read-only `migrated-settings_slack` MCP server for discovery across every `America/Los_Angeles` calendar day in `local_dates` (1 day normally; 2 days only when crossing midnight PT). Exhaust all `cursor` pages for every query.
 
-Every run covers at least the prior 24 hours, even when a cursor exists.
-The first run and one run per local day sweep the prior seven days.
-Use two hours of overlap when recovering older incomplete coverage.
-Before accepting an empty lane, cross-check recent conversation history or a known message in that exact interval.
-Record queries, dates, counts, page exhaustion, and any canary comparison in the run evidence.
-If independent checks find omitted in-window messages, mark coverage incomplete and use history to recover that lane.
-Do not advance the checkpoint when any lane, pagination, or required verification remains incomplete.
+1. **`dm_and_mpim` (all 1:1 DMs, group DMs, and bot DMs):**
+   Call `conversations_search_messages(search_query="to:me", filter_date_on=<day>, limit=100)`.
+   `to:me` captures incoming 1:1 DMs, group DMs (both `#mpdm-*` and renamed group DMs), and bot DMs while excluding Kaushik's own sent messages.
+   **Never** use `is:mpim` — Slack search ignores it.
+2. **`mentions` (direct `@Kaushik` mentions):**
+   Call `conversations_search_messages(search_query="<@U0A3Q93B1SM>", filter_date_on=<day>, limit=100)`.
+   *(If ever running via the official Slack MCP's `slack_search_public_and_private`, pass `<@U0A3Q93B1SM>` in `keywords`, never bare inside `filters`.)*
+3. **`participated_threads` (untagged replies in any thread Kaushik participated in):**
+   Call `conversations_search_messages(filter_threads_only=true, filter_users_with="U0A3Q93B1SM", filter_date_on=<day>, limit=100)`.
+   This surfaces untagged follow-ups in active or previously resolved threads regardless of when Kaushik last posted — no separate 7-day `from:` sweep is needed.
+4. **`oncall_mentions` (active on-call rotations only):**
+   Call `usergroups_me(action="list")`.
+   Keep **only** usergroups whose handle or name indicates an on-call rotation (contains `oncall` or `on-call`, e.g., `@oncall-integrations` (`S0AN5F2G1L4`), `@primary-oncall` (`S09C4BSQJF9`)).
+   Explicitly **exclude** team and broadcast usergroups (such as `@data-platform-team` (`S0CC5UHN8EB`) and `@epd` (`S0B162HRFRV`)).
+   For each active on-call subteam ID, call `conversations_search_messages(search_query="<SUBTEAM_ID>", filter_date_on=<day>, limit=100)` using the bare subteam ID (avoids `subteam` tokenization noise).
+   If Kaushik is not currently rotated into any on-call group, record `active_oncall_groups: []` and `queries: []` with zero search calls.
+5. **`unreads_canary` (fast non-circular cross-check):**
+   Call `conversations_unreads(channel_types="dm", include_messages=true, max_channels=20)` and `conversations_unreads(channel_types="group_dm", include_messages=true, max_channels=20)`.
+   Compare any unread messages timestamped within `[scan_from, now]` against `dm_and_mpim` results and recover any indexing-lag omissions directly.
+   **Never** enumerate and scrape all DM/group-DM histories via `conversations_history` on heartbeats, and **never** treat Slackbot (`USLACKBOT` / `D0A3500J79R`) as a coverage failure.
 
-## Ownership beyond literal mentions
+### Filtering, deduplication, and in-run arrivals
 
-Revisit pending ledger conversations on every run, even without a fresh mention.
-Once daily, search the last seven days of Kaushik's substantive sent messages for explicit ownership.
-Examples include accepting an investigation or saying “Let me check.” Read the full conversation before retaining it.
-For an accepted ask, inspect later replies without requiring another tag.
-Do not monitor all untagged channel chatter or infer ownership from a CC alone.
-An acknowledgement does not resolve an accepted investigation. A substantive answer or confirmed fix can.
-Record links to known manual investigations in Codex history when available. Do not treat them as permission to mutate Slack.
+- Deduplicate candidates by `(channel_id, parent_ts)` (use `"main"` for unthreaded 1:1 DMs and group DMs).
+- Filter timestamps locally after retrieval to `ts >= scan_from`.
+- Include bot messages in discovery, then distinguish human asks routed by bots (e.g., Pylon/Scout/WALL-E escalations) from automated FYIs.
+- If a qualifying ask arrives during the run (`ts > scan_until`) and you already read it, process and draft it now rather than deferring it; `state.py` keeps `last_success` anchored to `scan_until` so the next 5-minute overlap still re-verifies it safely.
+- Separate **discovery coverage** from **investigation blockers** (pending MR reviews, missing external auth, or an existing attached draft). Downstream ask blockers must never prevent `finish complete` from advancing `last_success`.
 
-## Durable decisions and idempotency
+## Backlog, priority budget, and idempotency
 
-Use `state.py pending` to load open, blocked, and drafted asks.
-Record each qualifying conversation before beginning a long investigation:
-`state.py record <token> <channel> <parent-or-main> <status> --link <Slack-link> --reason <short-reason>`.
-Statuses are `open`, `blocked_existing_draft`, `blocked_access`, `drafted`, and `resolved`.
-Use `--report` for the persistent report and `--draft-id` when Slack supplies one.
-Do not store message bodies, credential values, customer payloads, or reasoning transcripts in the ledger.
-Record excluded candidates and their evidence-based disposition in run evidence, not as invented resolutions.
+1. Load actionable asks only via `python3 <skill-dir>/scripts/state.py pending` (`open` and `blocked_existing_draft`).
+2. Do **not** blindly re-read old `drafted` rows on every heartbeat. Only reopen a `drafted` conversation when discovery finds new activity in that thread or DM (`state.py` auto-archives untouched `drafted` rows after 14 days).
+3. Triage and investigate in priority order so heavy reviews never starve DMs:
+   - **Priority 1:** Direct human DMs, urgent incidents, active on-call escalations, and quick technical questions.
+   - **Priority 2:** Active decisions, blockers, and untagged follow-ups in participated threads.
+   - **Priority 3:** MR review requests — cap deep MR reviews at **2 per run**; record any remaining requests cleanly as `open` so the next 15-minute run picks them up.
+4. Persist every qualifying conversation via:
+   `python3 <skill-dir>/scripts/state.py record <token> <channel> <parent-or-main> <status> --link <Slack-link> --reason <concise-current-state> [--report <path>] [--draft-id <id>] [--last-message-ts <ts>]`
+   - Statuses: `open`, `blocked_existing_draft`, `blocked_access`, `drafted`, `resolved`, `archived_stale`.
+   - Always write a **concise current-state reason** (under 500 chars). **Never** append historical run-by-run logs into `reason`.
+   - Do not store message bodies, credentials, customer payloads, or reasoning transcripts in the ledger.
+5. Before creating a draft:
+   - Complete the required persistent Markdown report first.
+   - Re-read the exact destination thread/DM immediately beforehand.
+   - Run `state.py renew <token>` immediately beforehand; if renewal fails, stop without drafting.
+   - Create attached drafts **only** with the `slack-official` MCP server's `slack_send_message_draft` tool.
+   - **NEVER** call `conversations_add_message`, `slack_send_message`, or `slack_schedule_message` — even if `slack_send_message_draft` is unavailable. If no attached-draft tool is connected, record the ask as `blocked_access` with the completed report path and surface the drafting blocker to Kaushik.
+   - Respect `attached_draft_exists` as a hard stop: retain as `blocked_existing_draft` and never overwrite or send around it.
 
-Search prior reports and legacy monitor history when checking an older ask.
-An old report or draft receipt proves neither current draft presence nor ask resolution.
-Reread the exact destination immediately before creating an attached draft.
-Run `state.py renew <token>` immediately before draft creation. If renewal fails, stop without creating the draft.
-Slack's `attached_draft_exists` result is the final guard. Never overwrite, send, or schedule around it.
-Retain the ask as `blocked_existing_draft` and retry after the existing draft clears.
-An existing draft in a channel must not permanently hide distinct asks in that channel.
-For `drafted` entries, reread the destination and preserve the receipt. Do not recreate the same reply blindly.
+## Finishing and coverage evidence
 
-Complete the required report before draft creation.
-Call `state.py finish <token> complete --evidence <local-run-evidence>` only after coverage checks and durable dispositions.
-Use `incomplete` for failed searches or unfinished discovery. Save pending asks before releasing the lease.
-The shared ledger coordinates all three schedules. Never use `functions.store` or chat memory as the authoritative checkpoint.
-
-## Output
-
-Return a concise result to the controller, including coverage status and unresolved blockers.
-When the worker creates a draft, include its Slack link, reply reason, work completed, and all report paths.
-Without a new draft, keep the user-facing task silent unless the scheduler requires a structured status response.
-Do not claim that failed or incomplete discovery found no messages.
-
-## Coverage evidence format
-
-Write run evidence to `/Users/kaushik/.codex/automation-state/slack-triage/runs/<token>.json`.
-The helper requires all three lane records before it accepts success:
+Write a **concise** (<20 KB) run evidence JSON to `/Users/kaushik/.local/state/slack-triage/runs/<token>.json` (metadata, queries, counts, dispositions — no raw message bodies):
 
 ```json
 {
+  "token": "<token>",
+  "schedule_id": "<schedule-id>",
+  "scan_from": "<ISO>",
+  "scan_until": "<ISO>",
   "lanes": {
-    "im": {"complete": true, "pages_exhausted": true, "queries": ["actual query"], "validation": "actual independent check"},
-    "mpim": {"complete": true, "pages_exhausted": true, "queries": ["actual query"], "validation": "actual independent check"},
-    "mentions": {"complete": true, "pages_exhausted": true, "queries": ["actual query"], "validation": "actual independent check"}
+    "dm_and_mpim": {"complete": true, "pages_exhausted": true, "queries": [{"search_query": "to:me", "filter_date_on": "YYYY-MM-DD"}], "hits": 0, "validation": "actual check"},
+    "mentions": {"complete": true, "pages_exhausted": true, "queries": [{"search_query": "<@U0A3Q93B1SM>", "filter_date_on": "YYYY-MM-DD"}], "hits": 0, "validation": "actual check"},
+    "participated_threads": {"complete": true, "pages_exhausted": true, "queries": [{"filter_threads_only": true, "filter_users_with": "U0A3Q93B1SM", "filter_date_on": "YYYY-MM-DD"}], "hits": 0, "validation": "actual check"},
+    "unreads_canary": {"complete": true, "pages_exhausted": true, "queries": [{"channel_types": "dm"}, {"channel_types": "group_dm"}], "omissions_recovered": 0, "validation": "actual check"},
+    "oncall_mentions": {"complete": true, "pages_exhausted": true, "active_oncall_groups": [], "queries": [], "hits": 0, "validation": "Not rotated into any on-call usergroup"}
   },
   "pending_reviewed": true,
-  "ownership_sweep_complete": true
+  "new_drafts": [],
+  "blockers": []
 }
 ```
 
-Add counts, candidate dispositions, scan boundaries, and verification links without copying message bodies.
-Set booleans from work actually completed. A nonempty validation string alone does not establish real coverage.
-Use incomplete status if a lane, backlog review, or required daily ownership sweep remains unfinished.
+Then finalize the run:
+- `python3 <skill-dir>/scripts/state.py finish <token> complete --evidence <path>` once all discovery lanes and actionable pending reviews succeeded.
+- Use `incomplete` only when a discovery lane failed, pagination did not exhaust, or an unrecovered search omission occurred.
+
+## Output and alerting
+
+- **New drafts created:** Report each draft's Slack link, one-line reason, work completed, and clickable local Markdown report paths.
+- **Health alerts (`alert_required: true`) or hard blockers (e.g., missing draft tool, 3+ consecutive failures, or >6h stale work-hours checkpoint):** Always surface a concise alert with the exact blocker and next step — never swallow systemic failures silently.
+- **Healthy quiet run (`complete`, `alert_required: false`, no new drafts, no hard blockers):** Finish with a minimal one-line summary (or silence when running unattended). Never claim that an incomplete or failed scan found no messages.
