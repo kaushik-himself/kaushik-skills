@@ -6,6 +6,8 @@ import os
 import re
 import secrets
 import sqlite3
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -133,12 +135,57 @@ def connect(path):
     return db
 
 
+def is_quiet_run(status, alert_required, evidence_data):
+    """Return True when a finished run needs no user attention in Recent chats."""
+    if status != "complete" or alert_required:
+        return False
+    new_drafts = evidence_data.get("new_drafts") or []
+    blockers = evidence_data.get("blockers") or []
+    return len(new_drafts) == 0 and len(blockers) == 0
+
+
+def archive_current_conversation(env=None, timeout=5):
+    """Best-effort archive of the calling Antigravity conversation via ConversationService."""
+    env = os.environ if env is None else env
+    addr = env.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
+    csrf = env.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
+    conv_id = env.get("ANTIGRAVITY_CONVERSATION_ID", "").strip()
+    if not (addr and csrf and conv_id):
+        return {"archived": False, "reason": "missing_env"}
+
+    payload = json.dumps(
+        {
+            "conversationId": conv_id,
+            "annotations": {"archived": True},
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"http://{addr}/product.v1.ConversationService/UpdateConversation",
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Connect-Protocol-Version": "1",
+            "x-antigravity-csrf-token": csrf,
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if 200 <= resp.status < 300:
+                return {"archived": True, "conversation_id": conv_id}
+            return {"archived": False, "error": f"HTTP {resp.status}"}
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        return {"archived": False, "error": str(exc)}
+
+
 def start(
     db,
     owner,
     at=None,
     initial_lookback_minutes=DEFAULT_INITIAL_LOOKBACK_MINUTES,
     now=None,
+    auto_archive=False,
+    archive_fn=None,
 ):
     now = now.astimezone(timezone.utc) if now else datetime.now(timezone.utc)
     heartbeat = parse_time(at) if at else now
@@ -150,11 +197,16 @@ def start(
     if lease:
         if lease["expires"] > now.timestamp():
             db.rollback()
-            return {
+            res = {
                 "status": "busy",
                 "holder": lease["token"],
                 "expires_at": iso(datetime.fromtimestamp(lease["expires"], tz=timezone.utc)),
             }
+            if auto_archive:
+                arch = (archive_fn or archive_current_conversation)()
+                res["conversation_archived"] = bool(arch.get("archived"))
+                res["conversation_archive_detail"] = arch
+            return res
         # Reclaim expired lease and mark orphaned running entry as abandoned.
         reclaimed = lease["token"]
         db.execute(
@@ -393,7 +445,16 @@ def prune(
     return {"archived_drafts": archived_drafts, "deleted_run_files": deleted_files}
 
 
-def finish(db, token, status, evidence, runs_dir=None, now=None):
+def finish(
+    db,
+    token,
+    status,
+    evidence,
+    runs_dir=None,
+    now=None,
+    auto_archive=False,
+    archive_fn=None,
+):
     now = now.astimezone(timezone.utc) if now else datetime.now(timezone.utc)
     if not Path(evidence).is_file():
         raise ValueError("Write the local coverage evidence before finishing the run.")
@@ -434,7 +495,7 @@ def finish(db, token, status, evidence, runs_dir=None, now=None):
     db.commit()
 
     alert_required, alert_reasons = evaluate_alerts(meta, now)
-    return {
+    result = {
         "status": status,
         "checkpoint_advanced": status == "complete",
         "last_success": meta.get("last_success"),
@@ -443,6 +504,14 @@ def finish(db, token, status, evidence, runs_dir=None, now=None):
         "alert_reasons": alert_reasons,
         "pruned": pruned,
     }
+    if auto_archive:
+        if is_quiet_run(status, alert_required, data):
+            arch = (archive_fn or archive_current_conversation)()
+            result["conversation_archived"] = bool(arch.get("archived"))
+            result["conversation_archive_detail"] = arch
+        else:
+            result["conversation_archived"] = False
+    return result
 
 
 def list_pending(db, include_all=False, status_filter=None, compact=False):
@@ -524,6 +593,11 @@ def main():
         type=int,
         default=DEFAULT_INITIAL_LOOKBACK_MINUTES,
     )
+    begin.add_argument(
+        "--no-archive",
+        action="store_true",
+        help="Do not auto-archive the calling Antigravity conversation when busy.",
+    )
 
     add = sub.add_parser("record")
     add.add_argument("token")
@@ -540,6 +614,11 @@ def main():
     end.add_argument("token")
     end.add_argument("status", choices=("complete", "incomplete"))
     end.add_argument("--evidence", required=True)
+    end.add_argument(
+        "--no-archive",
+        action="store_true",
+        help="Do not auto-archive the calling Antigravity conversation on quiet runs.",
+    )
 
     ren = sub.add_parser("renew")
     ren.add_argument("token")
@@ -571,6 +650,7 @@ def main():
                 args.owner,
                 args.at,
                 initial_lookback_minutes=args.initial_lookback_minutes,
+                auto_archive=not args.no_archive,
             )
         elif args.command == "record":
             result = record(
@@ -587,7 +667,12 @@ def main():
             )
         elif args.command == "finish":
             result = finish(
-                db, args.token, args.status, args.evidence, runs_dir=runs_dir
+                db,
+                args.token,
+                args.status,
+                args.evidence,
+                runs_dir=runs_dir,
+                auto_archive=not args.no_archive,
             )
         elif args.command == "renew":
             result = renew(db, args.token)

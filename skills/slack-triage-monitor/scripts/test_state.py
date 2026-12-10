@@ -259,6 +259,95 @@ class LedgerTests(unittest.TestCase):
         r2 = state.start(self.db, "off", state.iso(t_after), now=t_after)
         self.assertEqual(r2["local_dates"], ["2026-12-09", "2026-12-10"])
 
+    def test_auto_archive_only_archives_quiet_complete_and_busy_runs(self):
+        calls = []
+
+        def fake_archive():
+            calls.append("archived")
+            return {"archived": True, "conversation_id": "conv-1"}
+
+        # 1. Healthy quiet run -> archived
+        r1 = state.start(self.db, "work", state.iso(self.t0), now=self.t0)
+        res1 = state.finish(
+            self.db,
+            r1["token"],
+            "complete",
+            str(self.evidence),
+            now=self.t0,
+            auto_archive=True,
+            archive_fn=fake_archive,
+        )
+        self.assertTrue(res1["conversation_archived"])
+        self.assertEqual(len(calls), 1)
+
+        # 2. Run with new_drafts -> NOT archived
+        t1 = self.t0 + timedelta(minutes=15)
+        ev_draft = make_valid_evidence()
+        ev_draft["new_drafts"] = ["https://slack.com/archives/C1/p123"]
+        self.evidence.write_text(json.dumps(ev_draft))
+        r2 = state.start(self.db, "work", state.iso(t1), now=t1)
+        res2 = state.finish(
+            self.db,
+            r2["token"],
+            "complete",
+            str(self.evidence),
+            now=t1,
+            auto_archive=True,
+            archive_fn=fake_archive,
+        )
+        self.assertFalse(res2["conversation_archived"])
+        self.assertEqual(len(calls), 1)
+
+        # 3. Run with blockers -> NOT archived
+        t2 = t1 + timedelta(minutes=15)
+        ev_blocker = make_valid_evidence()
+        ev_blocker["blockers"] = ["missing_draft_tool"]
+        self.evidence.write_text(json.dumps(ev_blocker))
+        r3 = state.start(self.db, "work", state.iso(t2), now=t2)
+        res3 = state.finish(
+            self.db,
+            r3["token"],
+            "complete",
+            str(self.evidence),
+            now=t2,
+            auto_archive=True,
+            archive_fn=fake_archive,
+        )
+        self.assertFalse(res3["conversation_archived"])
+        self.assertEqual(len(calls), 1)
+
+        # 4. Incomplete run -> NOT archived
+        t3 = t2 + timedelta(minutes=15)
+        self.evidence.write_text(json.dumps(make_valid_evidence()))
+        r4 = state.start(self.db, "work", state.iso(t3), now=t3)
+        res4 = state.finish(
+            self.db,
+            r4["token"],
+            "incomplete",
+            str(self.evidence),
+            now=t3,
+            auto_archive=True,
+            archive_fn=fake_archive,
+        )
+        self.assertFalse(res4["conversation_archived"])
+        self.assertEqual(len(calls), 1)
+
+        # 5. Skipped busy run -> archived
+        t4 = t3 + timedelta(minutes=15)
+        r5 = state.start(self.db, "work", state.iso(t4), now=t4)
+        busy = state.start(
+            self.db,
+            "work",
+            state.iso(t4),
+            now=t4,
+            auto_archive=True,
+            archive_fn=fake_archive,
+        )
+        self.assertEqual(busy["status"], "busy")
+        self.assertTrue(busy["conversation_archived"])
+        self.assertEqual(len(calls), 2)
+        state.finish(self.db, r5["token"], "complete", str(self.evidence), now=t4)
+
 
 if __name__ == "__main__":
     unittest.main()

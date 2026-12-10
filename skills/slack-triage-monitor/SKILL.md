@@ -118,4 +118,4 @@ Then finalize the run:
 
 - **New drafts created:** Report each draft's Slack link, one-line reason, work completed, and clickable local Markdown report paths.
 - **Health alerts (`alert_required: true`) or hard blockers (e.g., missing draft tool, 3+ consecutive failures, or >6h stale work-hours checkpoint):** Always surface a concise alert with the exact blocker and next step — never swallow systemic failures silently.
-- **Healthy quiet run (`complete`, `alert_required: false`, no new drafts, no hard blockers):** Finish with a minimal one-line summary (or silence when running unattended). Never claim that an incomplete or failed scan found no messages.
+- **Healthy quiet run (`complete`, `alert_required: false`, no new drafts, no hard blockers):** Finish with a minimal one-line summary (or silence when running unattended). `state.py finish` automatically archives quiet conversations (and `state.py start` archives skipped `busy` conversations) so they do not clutter the Recent chats sidebar; runs with new drafts, blockers, alerts, or `incomplete` status stay unarchived. Never claim that an incomplete or failed scan found no messages.
