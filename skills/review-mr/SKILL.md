@@ -50,7 +50,7 @@ Create a change inventory before reviewing: changed components, generated files,
 
 Read:
 
-- the MR description and linked issue/specification
+- the MR description, linked issue/specification, and any attached screenshots or recordings
 - commit list when it clarifies intent or scope
 - repository and path-scoped `AGENTS.md` / `CLAUDE.md`
 - existing MR discussions, especially unresolved threads
@@ -85,6 +85,14 @@ Apply `code-review-principles` as a supplemental rubric when it is available. Ke
 ### Scope rule
 
 Report a finding only when the MR introduces it, worsens it, or makes it reachable. Compare the same behavior at `base_sha` when uncertain. Do not block the MR on unrelated pre-existing code. Put a pre-existing observation under limitations only when it prevents verification of the change.
+
+### UI changes and screenshots
+
+Whenever an MR includes user-facing UI changes:
+
+- Check the MR description and discussion notes for attached screenshots or recordings (such as `/uploads/...` images or visual captures of the affected UI flows and states).
+- If screenshots are present, download and inspect them when readable, verifying them against the diff and expected UI states (copy, layout, interactive/empty/error states, and permissions or edge-case states). If attachments cannot be downloaded or read, record that under `## Limitations`.
+- If screenshots are missing for user-facing UI changes—or key states or flows are omitted—explicitly flag the missing screenshots in `## Findings` so the reviewer can request them from the author.
 
 ## 5. Build a verification plan
 
@@ -168,7 +176,7 @@ Use this structure:
 
 - Introduced by MR: Yes | Unknown
 - Blocking: Yes | No
-- Evidence: C2, C5 | Static inspection
+- Evidence: C2, C5 | Static inspection | Screenshot review
 - Test attribution: CI job `<job>` ran `<test>` | Local `<command>` failed at head and passed at base | Not test-derived
 
 ## Checks performed
@@ -183,7 +191,7 @@ Use this structure:
 <Unresolved relevant threads and whether the MR addresses them.>
 
 ## Limitations
-<CI coverage gaps, unavailable diff content, missing credentials, or attribution uncertainty. Do not list CI-covered local duplicates. Write `None` when empty.>
+<CI coverage gaps, unavailable diff content or attachments, missing credentials, or attribution uncertainty. Do not list CI-covered local duplicates. Write `None` when empty.>
 ```
 
 Order findings by severity, then by user impact. Omit empty severity subsections, but never omit the checks table or limitations. Use `F1`, `F2`, and stable IDs so each finding maps unambiguously to its evidence.
