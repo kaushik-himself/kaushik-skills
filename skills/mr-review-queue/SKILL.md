@@ -77,15 +77,14 @@ Execute all 6 lanes across every `America/Los_Angeles` calendar day in `local_da
 ## Parallel pre-computed MR reviews
 
 1. Prioritize MRs with an active Slack DM or direct `@mention` ask ahead of `#review-asks` and GitLab-only reviewer assignments.
-2. Cap parallel reviews at **4 MRs per run** so runs complete comfortably within the lease. Record any remaining Slack asks as `open` so the next 30-minute run picks them up.
-3. Renew the lease (`state.py renew <token>`), then spawn one `self` subagent per queued MR in parallel via `invoke_subagent`:
+2. Renew the lease (`state.py renew <token>`), then spawn one `self` subagent per queued MR in parallel via `invoke_subagent`:
    - Role: e.g. `MR !<iid> Reviewer`
    - Prompt must instruct the subagent to:
      - Read `/Users/kaushik/.gemini/config/skills/review-mr/SKILL.md` completely and follow every step.
      - Review exact `(project, mr_iid, head_sha)` strictly read-only (never post comments, draft notes, approvals, or modify `/Users/kaushik/Code/butler`).
      - Write the full Markdown review report to `/Users/kaushik/Code/.claude/code-reviews/MR-<iid>-review.md`, including MR title, author, source/target branches, reviewed date, exact `head_sha` and `base_sha`, verdict, confidence, summary, findings (`F1`, `F2`, ...), checks performed table, existing discussions, and limitations.
      - Return the exact `verdict`, `confidence`, top findings (with blocking status), `report_path`, and a concise `<400`-char summary.
-4. After subagents complete, record every reviewed MR in the ledger:
+3. After subagents complete, record every reviewed MR in the ledger:
    `python3 <skill-dir>/scripts/state.py record-mr <token> <project> <mr_iid> <head_sha> --verdict "<verdict>" --report "<report_path>" --summary "<concise-summary>" --base-sha "<base_sha>" --title "<title>" --author "<author>" --web-url "<web_url>"`
 
 ## Slack reply drafts (Kaushik's voice)
